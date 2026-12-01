@@ -2,6 +2,49 @@
 Changelog for package urg_c
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+1.2.0 prototype (WIP)
+---------------------
+* Port the driver-tested URG C reliability repairs from upstream base
+  53136ab9cf6760317bb322b3b3a6a4a5a661ac94 into the normal ros2-devel package.
+  Keep the shared library, sample programs and public measurement APIs available.
+* Repair failed-open/initialization cleanup and preserve original errors. Add
+  urg_open_with_options, per-connection monotonic deadlines/cancellation and
+  transport-only urg_abort. Cleanup is idempotent and never depends on a sensor
+  acknowledging a failed stop.
+* Use nonblocking TCP/serial I/O, bounded connect/read/write operations, complete
+  writes, EINTR/EAGAIN/EWOULDBLOCK handling, EOF recognition and MSG_NOSIGNAL.
+  Poll cancellation at most every 25 ms; acquisition allows two physical scan
+  periods including skip without reducing scan frequency.
+* Check SCIP response capacity, separators, checksums, timestamps, status, echoed
+  geometry/mode and complete payloads. Bound beam/echo/intensity indexing, reject
+  truncated or malformed frames, and repair ring-buffer capacity handling.
+* Replace the hidden checksum-error QT path that stopped measurement while
+  callers could remain marked started. Return errors without hidden stop/status
+  commands. Add bounded
+  urg_recover_measurement QT synchronization; callers explicitly restart and
+  validate measurement after recovery. Keep checksum verification enabled.
+* Repair metadata parsing, firmware-date bounds, two-byte data decoding/range
+  handling and timestamp-calibration parsing. Keep mutable acquisition buffers
+  per connection; callers serialize operations on each urg_t.
+* Make serial-port enumeration bounded and per-thread, close every directory and
+  preserve legacy find/name APIs. Add saturation, concurrent-cache independence
+  and repeated-enumeration descriptor-leak regression tests.
+* Add urg_io to CMake and the existing Makefile build, require C11, export normal
+  ament libraries/targets and support separate URG_SANITIZERS builds. Public
+  structure layouts change: use SONAME liburg_c.so.2 and rebuild every consumer;
+  do not mix the original C ABI with this fork in one process. Windows remains
+  unsupported by the ROS package.
+* Normal and TSan package/driver suites pass, as do standalone instrumented core
+  cases. Full instrumented component teardown reports unresolved ROS/RMW/type
+  support leaks, also seen in an independent no-URG publisher control. Findings
+  are retained without suppressions; no installed ROS library is modified.
+  TSan validation uses Fast DDS with prebuilt ROS/DDS libraries; it is not a
+  proof of race freedom throughout the middleware.
+* Keep hardware limitations explicit: host-side transport cleanup does not imply
+  that unresponsive sensor firmware will accept another connection. Commit and
+  publish the local fork changes before importing them remotely, then pin the
+  published revision for deployment.
+
 1.0.4001 (2020-06-10)
 ---------------------
 * add maintainer for ros2 (`#13 <https://github.com/ros-drivers/urg_c/issues/13>`_)

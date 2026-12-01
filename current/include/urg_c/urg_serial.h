@@ -3,7 +3,7 @@
 
 /*!
   \file
-  \brief ƒVƒŠƒAƒ‹’ÊM
+  \brief ã‚·ãƒªã‚¢ãƒ«é€šä¿¡
 
   \author Satofumi KAMIMURA
 
@@ -15,12 +15,13 @@ extern "C" {
 #endif
 
 #include "urg_c/urg_detect_os.h"
+#include "urg_c/urg_io.h"
 
 #if defined(URG_WINDOWS_OS)
 #include <windows.h>
 #elif defined(ANDROID)
 #include <termios.h>
-#define tcdrain(fd) ioctl(fd, TCSBRK, 1) 
+#define tcdrain(fd) ioctl(fd, TCSBRK, 1)
 #else
 #include <termios.h>
 #include <sys/select.h>
@@ -36,51 +37,54 @@ enum {
 };
 
 
-//! ƒVƒŠƒAƒ‹’ÊM—p
+//! ã‚·ãƒªã‚¢ãƒ«é€šä¿¡ç”¨
 typedef struct
 {
 #if defined(URG_WINDOWS_OS)
-    HANDLE hCom;                /*!< Ú‘±ƒŠƒ\[ƒX */
-    int current_timeout;        /*!< ƒ^ƒCƒ€ƒAƒEƒg‚Ìİ’èŠÔ [msec] */
+    HANDLE hCom;                /*!< æ¥ç¶šãƒªã‚½ãƒ¼ã‚¹ */
+    int current_timeout;        /*!< ã‚¿ã‚¤ãƒ ã‚¢ã‚¦ãƒˆã®è¨­å®šæ™‚é–“ [msec] */
 #else
-    int fd;                     /*!< ƒtƒ@ƒCƒ‹ƒfƒBƒXƒNƒŠƒvƒ^*/
-    struct termios sio;         /*!< ’ÊMİ’è */
+    int fd;                     /*!< ãƒ•ã‚¡ã‚¤ãƒ«ãƒ‡ã‚£ã‚¹ã‚¯ãƒªãƒ—ã‚¿*/
+    struct termios sio;         /*!< é€šä¿¡è¨­å®š */
 #endif
 
-    ring_buffer_t ring;         /*!< ƒŠƒ“ƒOƒoƒbƒtƒ@ */
-    char buffer[RING_BUFFER_SIZE]; /*!< ƒoƒbƒtƒ@—Ìˆæ */
-    char has_last_ch;          /*!< ‘‚«–ß‚µ‚½•¶š‚ª‚ ‚é‚©‚Ìƒtƒ‰ƒO */
-    char last_ch;              /*!< ‘‚«–ß‚µ‚½‚P•¶š */
+    urg_io_t local_io;
+    urg_io_t *io;
+    ring_buffer_t ring;         /*!< ãƒªãƒ³ã‚°ãƒãƒƒãƒ•ã‚¡ */
+    char buffer[RING_BUFFER_SIZE]; /*!< ãƒãƒƒãƒ•ã‚¡é ˜åŸŸ */
+    char has_last_ch;          /*!< æ›¸ãæˆ»ã—ãŸæ–‡å­—ãŒã‚ã‚‹ã‹ã®ãƒ•ãƒ©ã‚° */
+    char last_ch;              /*!< æ›¸ãæˆ»ã—ãŸï¼‘æ–‡å­— */
 } urg_serial_t;
 
 
-//! Ú‘±‚ğŠJ‚­
+//! æ¥ç¶šã‚’é–‹ã
+extern int serial_open_options(urg_serial_t *serial, const char *device, long baud, urg_io_t *io);
 extern int serial_open(urg_serial_t *serial, const char *device, long baudrate);
 
 
-//! Ú‘±‚ğ•Â‚¶‚é
+//! æ¥ç¶šã‚’é–‰ã˜ã‚‹
 extern void serial_close(urg_serial_t *serial);
 
 
-//! ƒ{[ƒŒ[ƒg‚ğİ’è‚·‚é
+//! ãƒœãƒ¼ãƒ¬ãƒ¼ãƒˆã‚’è¨­å®šã™ã‚‹
 extern int serial_set_baudrate(urg_serial_t *serial, long baudrate);
 
 
-//! ƒf[ƒ^‚ğ‘—M‚·‚é
+//! ãƒ‡ãƒ¼ã‚¿ã‚’é€ä¿¡ã™ã‚‹
 extern int serial_write(urg_serial_t *serial, const char *data, int size);
 
 
-//! ƒf[ƒ^‚ğóM‚·‚é
+//! ãƒ‡ãƒ¼ã‚¿ã‚’å—ä¿¡ã™ã‚‹
 extern int serial_read(urg_serial_t *serial,
                        char *data, int max_size, int timeout);
 
 
-//! ‰üs‚Ü‚Å‚Ìƒf[ƒ^‚ğóM‚·‚é
+//! æ”¹è¡Œã¾ã§ã®ãƒ‡ãƒ¼ã‚¿ã‚’å—ä¿¡ã™ã‚‹
 extern int serial_readline(urg_serial_t *serial,
                            char *data, int max_size, int timeout);
 
 
-//! ƒGƒ‰[•¶š—ñ‚ğŠi”[‚µ‚Ä•Ô‚·
+//! ã‚¨ãƒ©ãƒ¼æ–‡å­—åˆ—ã‚’æ ¼ç´ã—ã¦è¿”ã™
 extern int serial_error(urg_serial_t *serial,
                         char *error_message, int max_size);
 

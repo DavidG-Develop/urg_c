@@ -1,6 +1,6 @@
 /*!
   \file
-  \brief ƒŠƒ“ƒOƒoƒbƒtƒ@
+  \brief ãƒªãƒ³ã‚°ãƒãƒƒãƒ•ã‚¡
 
   \author Satofumi KAMIMURA
 
@@ -52,11 +52,12 @@ static void byte_move(char *dest, const char *src, int n)
 int ring_write(ring_buffer_t *ring, const char *data, int size)
 {
     int free_size = ring_capacity(ring) - ring_size(ring);
+    if (size < 0) { return 0; }
     int push_size = (size > free_size) ? free_size : size;
 
-    // ƒf[ƒ^”z’u
+    // ãƒ‡ãƒ¼ã‚¿é…ç½®
     if (ring->first <= ring->last) {
-        // last ‚©‚ç buffer_size I’[‚Ü‚Å‚É”z’u
+        // last ã‹ã‚‰ buffer_size çµ‚ç«¯ã¾ã§ã«é…ç½®
         int left_size = 0;
         int to_end = ring->buffer_size - ring->last;
         int move_size = (to_end > push_size) ? push_size : to_end;
@@ -67,13 +68,13 @@ int ring_write(ring_buffer_t *ring, const char *data, int size)
 
         left_size = push_size - move_size;
         if (left_size > 0) {
-            // 0 ‚©‚ç first ‚Ì‘O‚Ü‚Å‚ğ”z’u
+            // 0 ã‹ã‚‰ first ã®å‰ã¾ã§ã‚’é…ç½®
             byte_move(ring->buffer, &data[move_size], left_size);
             ring->last = left_size;
         }
     } else {
-        // last ‚©‚ç first ‚Ì‘O‚Ü‚Å”z’u
-        byte_move(&ring->buffer[ring->last], data, size);
+        // last ã‹ã‚‰ first ã®å‰ã¾ã§é…ç½®
+        byte_move(&ring->buffer[ring->last], data, push_size);
         ring->last += push_size;
     }
     return push_size;
@@ -82,8 +83,9 @@ int ring_write(ring_buffer_t *ring, const char *data, int size)
 
 int ring_read(ring_buffer_t *ring, char *buffer, int size)
 {
-    // ƒf[ƒ^æ“¾
+    // ãƒ‡ãƒ¼ã‚¿å–å¾—
     int now_size = ring_size(ring);
+    if (size < 0) { return 0; }
     int pop_size = (size > now_size) ? now_size : size;
 
     if (ring->first <= ring->last) {
@@ -91,7 +93,7 @@ int ring_read(ring_buffer_t *ring, char *buffer, int size)
         ring->first += pop_size;
 
     } else {
-        // first ‚©‚ç buffer_size I’[‚Ü‚Å‚ğ”z’u
+        // first ã‹ã‚‰ buffer_size çµ‚ç«¯ã¾ã§ã‚’é…ç½®
         int left_size = 0;
         int to_end = ring->buffer_size - ring->first;
         int move_size = (to_end > pop_size) ? pop_size : to_end;
@@ -102,7 +104,7 @@ int ring_read(ring_buffer_t *ring, char *buffer, int size)
 
         left_size = pop_size - move_size;
         if (left_size > 0) {
-            // 0 ‚©‚ç last ‚Ì‘O‚Ü‚Å‚ğ”z’u
+            // 0 ã‹ã‚‰ last ã®å‰ã¾ã§ã‚’é…ç½®
             byte_move(&buffer[move_size], ring->buffer, left_size);
 
             ring->first = left_size;

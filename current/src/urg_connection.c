@@ -1,6 +1,6 @@
 /*!
   \file
-  \brief ’ÊM‚Ìˆ—
+  \brief é€šä¿¡ã®å‡¦ç†
 
   \author Satofumi KAMIMURA
 
@@ -8,25 +8,29 @@
 */
 
 #include "urg_c/urg_connection.h"
+#include <stddef.h>
 
 
-int connection_open(urg_connection_t *connection,
-                    urg_connection_type_t connection_type,
-                    const char *device, long baudrate_or_port)
+int connection_open_options(urg_connection_t *connection,
+    urg_connection_type_t type, const char *device, long value, const urg_io_options_t *options)
 {
-    connection->type = connection_type;
-
-    switch (connection_type) {
-    case URG_SERIAL:
-        return serial_open(&connection->serial, device, baudrate_or_port);
-        break;
-
-    case URG_ETHERNET:
-        return tcpclient_open(&connection->tcpclient,
-                              device, baudrate_or_port);
-        break;
+    connection->type = type;
+    connection->serial.fd = -1;
+    connection->tcpclient.sock_desc = -1;
+    urg_io_init(&connection->io, options);
+    if (type == URG_SERIAL) {
+        return serial_open_options(&connection->serial, device, value, &connection->io);
+    }
+    if (type == URG_ETHERNET) {
+        return tcpclient_open_options(&connection->tcpclient, device, (int)value, &connection->io);
     }
     return -1;
+}
+
+int connection_open(urg_connection_t *connection, urg_connection_type_t type,
+    const char *device, long value)
+{
+    return connection_open_options(connection, type, device, value, NULL);
 }
 
 

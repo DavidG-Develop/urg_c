@@ -8,7 +8,7 @@
   \author Satofumi KAMIMURA
 
   \~japanese
-  \attention g‚¤•K—v‚Í‚ ‚è‚Ü‚¹‚ñB
+  \attention ä½¿ã†å¿…è¦ã¯ã‚ã‚Šã¾ã›ã‚“ã€‚
 
   \~english
   \attention Don't need to use these functions.
@@ -23,15 +23,15 @@ extern "C" {
 #include "urg_c/urg_sensor.h"
 
 
-    /*! \~japanese ƒZƒ“ƒT‚Éƒf[ƒ^‚ğ’¼Ú‘—M‚·‚é */
+    /*! \~japanese ã‚»ãƒ³ã‚µã«ãƒ‡ãƒ¼ã‚¿ã‚’ç›´æ¥é€ä¿¡ã™ã‚‹ */
     extern int urg_raw_write(urg_t *urg, const char *data, int data_size);
 
 
-    /*! \~japanese ƒZƒ“ƒT‚©‚çƒf[ƒ^‚ğ’¼ÚóM‚·‚é */
+    /*! \~japanese ã‚»ãƒ³ã‚µã‹ã‚‰ãƒ‡ãƒ¼ã‚¿ã‚’ç›´æ¥å—ä¿¡ã™ã‚‹ */
     extern int urg_raw_read(urg_t *urg, char *data, int max_data_size,
                             int timeout);
 
-    /*! \~japanese ƒZƒ“ƒT‚©‚ç‰üs‚Ü‚Å‚Ìƒf[ƒ^‚ğ’¼ÚóM‚·‚é */
+    /*! \~japanese ã‚»ãƒ³ã‚µã‹ã‚‰æ”¹è¡Œã¾ã§ã®ãƒ‡ãƒ¼ã‚¿ã‚’ç›´æ¥å—ä¿¡ã™ã‚‹ */
     extern int urg_raw_readline(urg_t *urg,char *data, int max_data_size,
                                 int timeout);
 

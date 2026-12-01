@@ -1,5 +1,5 @@
 /*!
-  \brief URG ƒZƒ“ƒT—p‚Ì•â•ŠÖ”
+  \brief URG ã‚»ãƒ³ã‚µç”¨ã®è£œåŠ©é–¢æ•°
 
   \author Satofumi KAMIMURA
 
@@ -37,6 +37,7 @@ const char *urg_error(const urg_t *urg)
 
 
     error_messages_t errors[] = {
+        { URG_SENSOR_ERROR, "sensor rejected command or reported an error." },
         { URG_NO_ERROR, "no error." },
         { URG_UNKNOWN_ERROR, "unknown error." },
         { URG_NOT_CONNECTED, "not connected." },
@@ -81,10 +82,10 @@ void urg_distance_min_max(const urg_t *urg,
 
     *min_distance = urg->min_distance;
 
-    // urg_set_communication_data_size() ‚ð”½‰f‚µ‚½‹——£‚ð•Ô‚·
+    // urg_set_communication_data_size() ã‚’åæ˜ ã—ãŸè·é›¢ã‚’è¿”ã™
     *max_distance =
         (urg->range_data_byte == URG_COMMUNICATION_2_BYTE) ?
-        max(urg->max_distance, 4095) : urg->max_distance;
+        min(urg->max_distance, 4095) : urg->max_distance;
 }
 
 

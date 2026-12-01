@@ -1,327 +1,151 @@
-/*!
-  \file
-  \brief TCP/IP read/write functions
-
-  \author Katsumi Kimoto
-
-  $Id: urg_tcpclient.c,v d746d6f9127d 2011/05/08 23:10:44 satofumi $
-*/
-
-// http://www.ne.jp/asahi/hishidama/home/tech/lang/socket.html
-
-#include "urg_c/urg_detect_os.h"
-#include <string.h>
-#if defined(URG_WINDOWS_OS)
-#else
-#include <unistd.h>
-#include <fcntl.h>
-#include <errno.h>
-#endif
 #include "urg_c/urg_tcpclient.h"
+#include <errno.h>
+#include <fcntl.h>
+#include <poll.h>
+#include <string.h>
+#include <unistd.h>
 
-#include <stdio.h>
-
-enum {
-    Invalid_desc = -1,
-};
-
-
-static void tcpclient_buffer_init(urg_tcpclient_t* cli)
+int tcpclient_open_options(urg_tcpclient_t *cli, const char *ip, int port, urg_io_t *io)
 {
+    cli->sock_desc = -1;
+    cli->pushed_back = -1;
     ring_initialize(&cli->rb, cli->buf, RB_BITSHIFT);
-}
-
-
-// get number of data in buffer.
-static int tcpclient_buffer_data_num(urg_tcpclient_t* cli)
-{
-    return ring_size(&cli->rb);
-}
-
-
-static int tcpclient_buffer_write(urg_tcpclient_t* cli,
-                                  const char* data, int size)
-{
-    return ring_write(&cli->rb, data, size);
-}
-
-
-static int tcpclient_buffer_read(urg_tcpclient_t* cli, char* data, int size)
-{
-    return ring_read(&cli->rb, data, size);
-}
-
-
-static void set_block_mode(urg_tcpclient_t* cli)
-{
-#if defined(URG_WINDOWS_OS)
-    u_long flag = 0;
-    ioctlsocket(cli->sock_desc, FIONBIO, &flag);
-#else
-    int flag = 0;
-    fcntl(cli->sock_desc, F_SETFL, flag);
-#endif
-}
-
-
-int tcpclient_open(urg_tcpclient_t* cli, const char* ip_str, int port_num)
-{
-    enum { Connect_timeout_second = 2 };
-    fd_set rmask, wmask;
-    struct timeval tv = { Connect_timeout_second, 0 };
-#if defined(URG_WINDOWS_OS)
-    u_long flag;
-#else
-    int flag;
-    int sock_optval = -1;
-    int sock_optval_size = sizeof(sock_optval);
-#endif
-    int ret;
-
-    cli->sock_desc = Invalid_desc;
-    cli->pushed_back = -1; // no pushed back char.
-
-#if defined(URG_WINDOWS_OS)
-    {
-        static int is_initialized = 0;
-        WORD wVersionRequested = 0x0202;
-        WSADATA WSAData;
-        int err;
-        if (!is_initialized) {
-            err = WSAStartup(wVersionRequested, &WSAData);
-            if (err != 0) {
-                return -1;
-            }
-            is_initialized = 1;
-        }
-    }
-#endif
-
-    tcpclient_buffer_init(cli);
-
-    cli->sock_addr_size = sizeof (struct sockaddr_in);
-    if ((cli->sock_desc = (int)socket(AF_INET, SOCK_STREAM, 0)) < 0) {
-        return -1;
-    }
-
-    memset((char*)&(cli->server_addr), 0, sizeof(cli->sock_addr_size));
+    urg_io_init(&cli->local_io, NULL);
+    cli->io = io ? io : &cli->local_io;
+    memset(&cli->server_addr, 0, sizeof(cli->server_addr));
     cli->server_addr.sin_family = AF_INET;
-    cli->server_addr.sin_port = htons(port_num);
-
-    if (!strcmp(ip_str, "localhost")) {
-        ip_str = "127.0.0.1";
+    cli->server_addr.sin_port = htons(port);
+    cli->sock_addr_size = sizeof(cli->server_addr);
+    if (!strcmp(ip, "localhost")) {
+        ip = "127.0.0.1";
     }
-
-    /* bind is not required, and port number is dynamic */
-    if ((cli->server_addr.sin_addr.s_addr = inet_addr(ip_str)) == INADDR_NONE) {
+    if (port < 1 || port > 65535 || inet_pton(AF_INET, ip, &cli->server_addr.sin_addr) != 1) {
+        errno = EINVAL;
         return -1;
     }
+    cli->sock_desc = socket(AF_INET, SOCK_STREAM | SOCK_NONBLOCK | SOCK_CLOEXEC, 0);
+    if (cli->sock_desc < 0) {
+        return -1;
+    }
+    return tcpclient_connect(cli);
+}
 
-#if defined(URG_WINDOWS_OS)
-    //ノンブロックに変更
-    flag = 1;
-    ioctlsocket(cli->sock_desc, FIONBIO, &flag);
-
-    if (connect(cli->sock_desc, (const struct sockaddr *)&(cli->server_addr),
-                cli->sock_addr_size) == SOCKET_ERROR) {
-        int error_number = WSAGetLastError();
-        if (error_number != WSAEWOULDBLOCK) {
-            tcpclient_close(cli);
-            return -1;
+/* Complete the nonblocking connect after per-connection options are installed. */
+int tcpclient_connect(urg_tcpclient_t *cli)
+{
+    int error = 0;
+    socklen_t size = sizeof(error);
+    urg_io_begin(cli->io, cli->io->options.connection_timeout_ms);
+    if (connect(cli->sock_desc, (struct sockaddr *)&cli->server_addr,
+        sizeof(cli->server_addr)) < 0) {
+        if (errno != EINPROGRESS && errno != EINTR) {
+            goto fail;
         }
-
-        FD_ZERO(&rmask);
-        FD_SET((SOCKET)cli->sock_desc, &rmask);
-        wmask = rmask;
-
-        ret = select((int)cli->sock_desc + 1, &rmask, &wmask, NULL, &tv);
-        if (ret == 0) {
-            // タイムアウト
-            tcpclient_close(cli);
-            return -2;
+        if (urg_io_wait(cli->io, cli->sock_desc, POLLOUT) < 0) {
+            goto fail;
+        }
+        if (getsockopt(cli->sock_desc, SOL_SOCKET, SO_ERROR, &error, &size) < 0) {
+            goto fail;
+        }
+        if (error) {
+            errno = error;
+            goto fail;
         }
     }
-    //ブロックモードにする
-    set_block_mode(cli);
-
-#else
-    //ノンブロックに変更
-    flag = fcntl(cli->sock_desc, F_GETFL, 0);
-    fcntl(cli->sock_desc, F_SETFL, flag | O_NONBLOCK);
-
-    if (connect(cli->sock_desc, (const struct sockaddr *)&(cli->server_addr),
-                cli->sock_addr_size) < 0) {
-        if (errno != EINPROGRESS) {
-            tcpclient_close(cli);
-            return -1;
-        }
-
-        // EINPROGRESS:コネクション要求は始まったが、まだ完了していない
-        FD_ZERO(&rmask);
-        FD_SET(cli->sock_desc, &rmask);
-        wmask = rmask;
-
-        ret = select(cli->sock_desc + 1, &rmask, &wmask, NULL, &tv);
-        if (ret <= 0) {
-            // タイムアウト処理
-            tcpclient_close(cli);
-            return -2;
-        }
-
-        if (getsockopt(cli->sock_desc, SOL_SOCKET, SO_ERROR, (int*)&sock_optval,
-                       (socklen_t*)&sock_optval_size) != 0) {
-            // 接続に失敗
-            tcpclient_close(cli);
-            return -3;
-        }
-
-        if (sock_optval != 0) {
-            // 接続に失敗
-            tcpclient_close(cli);
-            return -4;
-        }
-
-        set_block_mode(cli);
-    }
-#endif
-
     return 0;
-}
-
-
-void tcpclient_close(urg_tcpclient_t* cli)
-{
-    if (cli->sock_desc != Invalid_desc) {
-#if defined(URG_WINDOWS_OS)
-        closesocket(cli->sock_desc);
-        //WSACleanup();
-#else
-        close(cli->sock_desc);
-#endif
-        cli->sock_desc = Invalid_desc;
-    }
-}
-
-
-int tcpclient_read(urg_tcpclient_t* cli,
-                   char* userbuf, int req_size, int timeout)
-{
-    // number of data in buffer.
-    int num_in_buf = tcpclient_buffer_data_num(cli);
-    int sock       = cli->sock_desc;
-    int rem_size   = req_size;  // remaining size to be sent back.
-    int n;
-
-    // copy data in buffer to user buffer and return with requested size.
-    if (num_in_buf > 0) {
-        n = tcpclient_buffer_read(cli, userbuf, req_size);
-        rem_size = req_size - n;  // lacking size.
-        if (rem_size <= 0) {
-            return req_size;
-        }
-
-        num_in_buf = tcpclient_buffer_data_num(cli);
-    }
-
-    // data in buffer was not enough, read from socket to fill buffer,
-    // without blocking, i.e. read from system's buffer.
-    {
-        char tmpbuf[BUFSIZE];
-        // receive with non-blocking mode.
-#if defined(URG_WINDOWS_OS)
-        int no_timeout = 1;
-        setsockopt(sock, SOL_SOCKET, SO_RCVTIMEO, (const char *)&no_timeout, sizeof(struct timeval));
-        n = recv(sock, tmpbuf, BUFSIZE - num_in_buf, 0);
-#else
-        n = recv(sock, tmpbuf, BUFSIZE - num_in_buf, MSG_DONTWAIT);
-#endif
-        if (n > 0) {
-            tcpclient_buffer_write(cli, tmpbuf, n); // copy socket to my buffer
-        }
-
-        n = tcpclient_buffer_read(cli, &userbuf[req_size-rem_size], rem_size);
-        // n never be greater than rem_size
-        rem_size -= n;
-        if (rem_size <= 0) {
-            return req_size;
-        }
-    }
-
-    //  lastly recv with blocking but with time out to read necessary size.
-    {
-#if defined(URG_WINDOWS_OS)
-        setsockopt(sock, SOL_SOCKET, SO_RCVTIMEO,
-                   (const char *)&timeout, sizeof(struct timeval));
-#else
-        struct timeval tv;
-        tv.tv_sec = timeout / 1000; // millisecond to seccond
-        tv.tv_usec = (timeout % 1000) * 1000; // millisecond to microsecond
-        setsockopt(sock, SOL_SOCKET, SO_RCVTIMEO, &tv, sizeof(struct timeval));
-#endif
-        //4th arg 0:no flag
-        n = recv(sock, &userbuf[req_size-rem_size], rem_size, 0);
-        // n never be greater than rem_size
-        if (n > 0) {
-            rem_size -= n;
-        }
-    }
-
-    return (req_size - rem_size); // last return may be less than req_size;
-}
-
-
-int tcpclient_write(urg_tcpclient_t* cli, const char* buf, int size)
-{
-    // blocking if data size is larger than system's buffer.
-    return send(cli->sock_desc, buf, size, 0);  //4th arg 0: no flag
-}
-
-
-int tcpclient_error(urg_tcpclient_t* cli, char* error_message, int max_size)
-{
-    (void)cli;
-    (void)error_message;
-    (void)max_size;
-
-    // not implemented yet.
-
+fail:
+    error = errno;
+    tcpclient_close(cli);
+    errno = cli->io->last_errno = error;
     return -1;
 }
 
-
-int tcpclient_readline(urg_tcpclient_t* cli,
-                       char* userbuf, int buf_size, int timeout)
+void tcpclient_close(urg_tcpclient_t *cli)
 {
-    int n = 0;
-    int i = 0;
-
-    if (cli->pushed_back > 0) {
-        userbuf[i] = cli->pushed_back;
-        i++;
-        cli->pushed_back = -1;
+    if (cli->sock_desc >= 0) {
+        /* Close is never retried after EINTR: the descriptor may already be reused. */
+        close(cli->sock_desc);
+        cli->sock_desc = -1;
     }
-    for (; i < buf_size; ++i) {
-        char ch;
-        n = tcpclient_read(cli, &ch, 1, timeout);
-        if (n <= 0) {
-            break; // error
-        }
-        if (ch == '\n' || ch == '\r') {
-            break; // success
-        }
-        userbuf[i] = ch;
-    }
+}
 
-    if (i >= buf_size) { // No CR or LF found.
-        --i;
-        cli->pushed_back = userbuf[buf_size - 1] & 0xff;
-        userbuf[buf_size - 1] = '\0';
+int tcpclient_read(urg_tcpclient_t *cli, char *data, int size, int timeout)
+{
+    int n;
+    char buffer[BUFSIZE];
+    (void)timeout;  /* one shared deadline covers the entire protocol operation */
+    if (!data || size <= 0) {
+        return 0;
     }
-    userbuf[i] = '\0';
-
-    if (i == 0 && n <= 0) { // error
+    if (urg_io_check(cli->io) < 0) {
         return -1;
     }
+    n = ring_read(&cli->rb, data, size);
+    if (n) {
+        cli->io->bytes_received += n;
+        return n;
+    }
+    for (;;) {
+        ssize_t got;
+        if (urg_io_wait(cli->io, cli->sock_desc, POLLIN) < 0) {
+            return -1;
+        }
+        got = recv(cli->sock_desc, buffer, sizeof(buffer), 0);
+        if (got < 0 && (errno == EINTR || errno == EAGAIN || errno == EWOULDBLOCK)) {
+            continue;
+        }
+        if (got <= 0) {
+            errno = cli->io->last_errno = got == 0 ? ECONNRESET : errno;
+            return -1;
+        }
+        ring_write(&cli->rb, buffer, (int)got);
+        n = ring_read(&cli->rb, data, size);
+        cli->io->bytes_received += n;
+        return n;
+    }
+}
 
-    return i; // the number of characters filled into user buffer.
+int tcpclient_write(urg_tcpclient_t *cli, const char *data, int size)
+{
+    return urg_io_write(cli->io, cli->sock_desc, data, size, 1);
+}
+
+int tcpclient_error(urg_tcpclient_t *cli, char *message, int size)
+{
+    if (size > 0) {
+        const char *error = strerror(cli->io->last_errno);
+        size_t n = strlen(error);
+        if (n >= (size_t)size) { n = (size_t)size - 1; }
+        memcpy(message, error, n);
+        message[n] = '\0';
+    }
+    return cli->io->last_errno;
+}
+
+int tcpclient_readline(urg_tcpclient_t *cli, char *data, int size, int timeout)
+{
+    int i = 0;
+    if (!data || size < 2) { errno = EINVAL; return -1; }
+    data[0] = '\0';
+    for (;;) {
+        char ch;
+        if (tcpclient_read(cli, &ch, 1, timeout) != 1) {
+            data[i] = '\0';
+            return -1;
+        }
+        if (ch == '\n') { data[i] = '\0'; return i; }
+        if (ch == '\r' || ch == '\0') { errno = EPROTO; return -1; }
+        if (i >= size - 1) {
+            data[i] = '\0';
+            errno = cli->io->last_errno = EMSGSIZE;
+            return -1;
+        }
+        data[i++] = ch;
+    }
+
+}
+
+int tcpclient_open(urg_tcpclient_t *cli, const char *ip, int port)
+{
+    return tcpclient_open_options(cli, ip, port, NULL);
 }

@@ -3,7 +3,7 @@
 
 /*!
   \file
-  \brief ƒVƒŠƒAƒ‹—p‚Ì•â•ŠÖ”
+  \brief ã‚·ãƒªã‚¢ãƒ«ç”¨ã®è£œåŠ©é–¢æ•°
 
   \author Satofumi KAMIMURA
 
@@ -11,20 +11,20 @@
 */
 
 
-//! ƒVƒŠƒAƒ‹ƒ|[ƒg‚ğŒŸõ‚·‚é
+//! ã‚·ãƒªã‚¢ãƒ«ãƒãƒ¼ãƒˆã‚’æ¤œç´¢ã™ã‚‹
 extern int urg_serial_find_port(void);
 
 
-//! ŒŸõ‚µ‚½ƒVƒŠƒAƒ‹ƒ|[ƒg–¼‚ğ•Ô‚·
+//! æ¤œç´¢ã—ãŸã‚·ãƒªã‚¢ãƒ«ãƒãƒ¼ãƒˆåã‚’è¿”ã™
 extern const char *urg_serial_port_name(int index);
 
 
 /*!
-  \brief ƒ|[ƒg‚ª URG ‚©‚Ç‚¤‚©
+  \brief ãƒãƒ¼ãƒˆãŒ URG ã‹ã©ã†ã‹
 
-  \retval 1 URG ‚Ìƒ|[ƒg
-  \retval 0 •s–¾
-  \retval <0 ƒGƒ‰[
+  \retval 1 URG ã®ãƒãƒ¼ãƒˆ
+  \retval 0 ä¸æ˜
+  \retval <0 ã‚¨ãƒ©ãƒ¼
 */
 extern int urg_serial_is_urg_port(int index);
 

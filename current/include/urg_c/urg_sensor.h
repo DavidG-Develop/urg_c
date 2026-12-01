@@ -4,15 +4,15 @@
 /*!
   \file
   \~japanese
-  \brief URG ƒZƒ“ƒT§Œä
+  \brief URG ã‚»ãƒ³ã‚µåˆ¶å¾¡
 
-  URG —p‚ÌŠî–{“I‚ÈŠÖ”‚ğ’ñ‹Ÿ‚µ‚Ü‚·B
+  URG ç”¨ã®åŸºæœ¬çš„ãªé–¢æ•°ã‚’æä¾›ã—ã¾ã™ã€‚
 
 
   \~english
   \brief URG sensor
 
-  URG —p‚ÌŠî–{“I‚ÈŠÖ”‚ğ’ñ‹Ÿ‚µ‚Ü‚·B
+  URG ç”¨ã®åŸºæœ¬çš„ãªé–¢æ•°ã‚’æä¾›ã—ã¾ã™ã€‚
 
   \~
   \author Satofumi KAMIMURA
@@ -30,41 +30,41 @@ extern "C" {
 
     /*!
       \~japanese
-      \brief Œv‘ªƒ^ƒCƒv
+      \brief è¨ˆæ¸¬ã‚¿ã‚¤ãƒ—
     */
     typedef enum {
-        URG_DISTANCE,           /*!< \~japanese ‹——£ */
-        URG_DISTANCE_INTENSITY, /*!< \~japanese ‹——£ + ‹­“x */
-        URG_MULTIECHO,          /*!< \~japanese ƒ}ƒ‹ƒ`ƒGƒR[‚Ì‹——£ */
-        URG_MULTIECHO_INTENSITY, /*!< \~japanese ƒ}ƒ‹ƒ`ƒGƒR[‚Ì(‹——£ + ‹­“x) */
-        URG_STOP,                /*!< \~japanese Œv‘ª‚Ì’â~ */
-        URG_UNKNOWN,             /*!< \~japanese •s–¾ */
+        URG_DISTANCE,           /*!< \~japanese è·é›¢ */
+        URG_DISTANCE_INTENSITY, /*!< \~japanese è·é›¢ + å¼·åº¦ */
+        URG_MULTIECHO,          /*!< \~japanese ãƒãƒ«ãƒã‚¨ã‚³ãƒ¼ã®è·é›¢ */
+        URG_MULTIECHO_INTENSITY, /*!< \~japanese ãƒãƒ«ãƒã‚¨ã‚³ãƒ¼ã®(è·é›¢ + å¼·åº¦) */
+        URG_STOP,                /*!< \~japanese è¨ˆæ¸¬ã®åœæ­¢ */
+        URG_UNKNOWN,             /*!< \~japanese ä¸æ˜ */
     } urg_measurement_type_t;
 
     /*!
       \~japanese
-      \brief ‹——£‚ğ‰½ byte ‚Å•\Œ»‚·‚é‚©‚Ìw’è
+      \brief è·é›¢ã‚’ä½• byte ã§è¡¨ç¾ã™ã‚‹ã‹ã®æŒ‡å®š
     */
     typedef enum {
-        URG_COMMUNICATION_3_BYTE, /*!< \~japanese ‹——£‚ğ 3 byte ‚Å•\Œ»‚·‚é */
-        URG_COMMUNICATION_2_BYTE, /*!< \~japanese ‹——£‚ğ 2 byte ‚Å•\Œ»‚·‚é */
+        URG_COMMUNICATION_3_BYTE, /*!< \~japanese è·é›¢ã‚’ 3 byte ã§è¡¨ç¾ã™ã‚‹ */
+        URG_COMMUNICATION_2_BYTE, /*!< \~japanese è·é›¢ã‚’ 2 byte ã§è¡¨ç¾ã™ã‚‹ */
     } urg_range_data_byte_t;
 
 
     enum {
-        URG_SCAN_INFINITY = 0,  /*!< \~japanese –³ŒÀ‰ñ‚Ìƒf[ƒ^æ“¾ */
-        URG_MAX_ECHO = 3, /*!< \~japanese ƒ}ƒ‹ƒ`ƒGƒR[‚ÌÅ‘åƒGƒR[” */
+        URG_SCAN_INFINITY = 0,  /*!< \~japanese ç„¡é™å›ã®ãƒ‡ãƒ¼ã‚¿å–å¾— */
+        URG_MAX_ECHO = 3, /*!< \~japanese ãƒãƒ«ãƒã‚¨ã‚³ãƒ¼ã®æœ€å¤§ã‚¨ã‚³ãƒ¼æ•° */
     };
 
 
-    /*! \~japanese ƒGƒ‰[ƒnƒ“ƒhƒ‰ \~english error handler */
+    /*! \~japanese ã‚¨ãƒ©ãƒ¼ãƒãƒ³ãƒ‰ãƒ© \~english error handler */
     typedef urg_measurement_type_t
     (*urg_error_handler)(const char *status, void *urg);
 
 
     /*!
       \~japanese
-      \brief URG ƒZƒ“ƒTŠÇ—
+      \brief URG ã‚»ãƒ³ã‚µç®¡ç†
 
       \~english
       \brief URG sensor
@@ -102,30 +102,32 @@ extern "C" {
         urg_error_handler error_handler;
 
         char return_buffer[80];
+        char last_status[3];
+        int64_t timestamp_steady_ns;
     } urg_t;
 
 
     /*!
       \~japanese
-      \brief Ú‘±
+      \brief æ¥ç¶š
 
-      w’è‚µ‚½ƒfƒoƒCƒX‚ÉÚ‘±‚µA‹——£‚ğŒv‘ª‚Å‚«‚é‚æ‚¤‚É‚·‚éB
+      æŒ‡å®šã—ãŸãƒ‡ãƒã‚¤ã‚¹ã«æ¥ç¶šã—ã€è·é›¢ã‚’è¨ˆæ¸¬ã§ãã‚‹ã‚ˆã†ã«ã™ã‚‹ã€‚
 
-      \param[in,out] urg URG ƒZƒ“ƒTŠÇ—
-      \param[in] connection_type ’ÊMƒ^ƒCƒv
-      \param[in] device_or_address Ú‘±ƒfƒoƒCƒX–¼
-      \param[in] baudrate_or_port Ú‘±ƒ{[ƒŒ[ƒg [bps] / TCP/IP ƒ|[ƒg
+      \param[in,out] urg URG ã‚»ãƒ³ã‚µç®¡ç†
+      \param[in] connection_type é€šä¿¡ã‚¿ã‚¤ãƒ—
+      \param[in] device_or_address æ¥ç¶šãƒ‡ãƒã‚¤ã‚¹å
+      \param[in] baudrate_or_port æ¥ç¶šãƒœãƒ¼ãƒ¬ãƒ¼ãƒˆ [bps] / TCP/IP ãƒãƒ¼ãƒˆ
 
-      \retval 0 ³í
-      \retval <0 ƒGƒ‰[
+      \retval 0 æ­£å¸¸
+      \retval <0 ã‚¨ãƒ©ãƒ¼
 
-      connection_type ‚É‚ÍAˆÈ‰º‚Ì€–Ú‚ªw’è‚Å‚«‚Ü‚·B
+      connection_type ã«ã¯ã€ä»¥ä¸‹ã®é …ç›®ãŒæŒ‡å®šã§ãã¾ã™ã€‚
 
       - #URG_SERIAL
-      - ƒVƒŠƒAƒ‹AUSB Ú‘±
+      - ã‚·ãƒªã‚¢ãƒ«ã€USB æ¥ç¶š
 
       - #URG_ETHERNET
-      - ƒC[ƒT[ƒlƒbƒgÚ‘±
+      - ã‚¤ãƒ¼ã‚µãƒ¼ãƒãƒƒãƒˆæ¥ç¶š
 
       Example
       \code
@@ -139,11 +141,17 @@ extern "C" {
 
       urg_close(&urg); \endcode
 
-      \attention URG C ƒ‰ƒCƒuƒ‰ƒŠ‚Ì‘¼‚ÌŠÖ”‚ğŒÄ‚Ño‚·‘O‚ÉA‚±‚ÌŠÖ”‚ğŒÄ‚Ño‚·•K—v‚ª‚ ‚è‚Ü‚·B
+      \attention URG C ãƒ©ã‚¤ãƒ–ãƒ©ãƒªã®ä»–ã®é–¢æ•°ã‚’å‘¼ã³å‡ºã™å‰ã«ã€ã“ã®é–¢æ•°ã‚’å‘¼ã³å‡ºã™å¿…è¦ãŒã‚ã‚Šã¾ã™ã€‚
 
       \~
       \see urg_close()
     */
+    extern int urg_open_with_options(urg_t *urg, urg_connection_type_t type,
+        const char *device, long baudrate_or_port, const urg_io_options_t *options);
+    /* No protocol I/O; safe on degraded or partially opened connections. */
+    extern void urg_abort(urg_t *urg);
+    /* QT acknowledgment establishes a fresh frame boundary. No arbitrary drain. */
+    extern int urg_recover_measurement(urg_t *urg);
     extern int urg_open(urg_t *urg, urg_connection_type_t connection_type,
                         const char *device_or_address,
                         long baudrate_or_port);
@@ -151,11 +159,11 @@ extern "C" {
 
     /*!
       \~japanese
-      \brief Ø’f
+      \brief åˆ‡æ–­
 
-      ƒŒ[ƒU‚ğÁ“”‚µAURG ‚Æ‚ÌÚ‘±‚ğØ’f‚µ‚Ü‚·B
+      ãƒ¬ãƒ¼ã‚¶ã‚’æ¶ˆç¯ã—ã€URG ã¨ã®æ¥ç¶šã‚’åˆ‡æ–­ã—ã¾ã™ã€‚
 
-      \param[in,out] urg URG ƒZƒ“ƒTŠÇ—
+      \param[in,out] urg URG ã‚»ãƒ³ã‚µç®¡ç†
 
       \~
       \see urg_open()
@@ -164,28 +172,28 @@ extern "C" {
 
 
     /*!
-      \brief ƒ^ƒCƒ€ƒAƒEƒgŠÔ‚Ìİ’è
+      \brief ã‚¿ã‚¤ãƒ ã‚¢ã‚¦ãƒˆæ™‚é–“ã®è¨­å®š
 
-      \param[in,out] urg URG ƒZƒ“ƒTŠÇ—
-      \param[in] msec ƒ^ƒCƒ€ƒAƒEƒg‚·‚éŠÔ [msec]
+      \param[in,out] urg URG ã‚»ãƒ³ã‚µç®¡ç†
+      \param[in] msec ã‚¿ã‚¤ãƒ ã‚¢ã‚¦ãƒˆã™ã‚‹æ™‚é–“ [msec]
 
-      \attention urg_open() ‚ğŒÄ‚Ño‚·‚Æ timeout ‚Ìİ’è’l‚ÍƒfƒtƒHƒ‹ƒg’l‚É‰Šú‰»‚³‚ê‚é‚½‚ßA‚±‚ÌŠÖ”‚Í urg_open() Œã‚ÉŒÄ‚Ño‚·‚±‚ÆB
+      \attention urg_open() ã‚’å‘¼ã³å‡ºã™ã¨ timeout ã®è¨­å®šå€¤ã¯ãƒ‡ãƒ•ã‚©ãƒ«ãƒˆå€¤ã«åˆæœŸåŒ–ã•ã‚Œã‚‹ãŸã‚ã€ã“ã®é–¢æ•°ã¯ urg_open() å¾Œã«å‘¼ã³å‡ºã™ã“ã¨ã€‚
     */
     extern void urg_set_timeout_msec(urg_t *urg, int msec);
 
 
-    /*! \~japanese ƒ^ƒCƒ€ƒXƒ^ƒ“ƒvƒ‚[ƒh‚ÌŠJn */
+    /*! \~japanese ã‚¿ã‚¤ãƒ ã‚¹ã‚¿ãƒ³ãƒ—ãƒ¢ãƒ¼ãƒ‰ã®é–‹å§‹ */
     extern int urg_start_time_stamp_mode(urg_t *urg);
 
 
     /*!
       \~japanese
-      \brief ƒ^ƒCƒ€ƒXƒ^ƒ“ƒv‚Ìæ“¾
+      \brief ã‚¿ã‚¤ãƒ ã‚¹ã‚¿ãƒ³ãƒ—ã®å–å¾—
 
-      \param[in,out] urg URG ƒZƒ“ƒTŠÇ—
+      \param[in,out] urg URG ã‚»ãƒ³ã‚µç®¡ç†
 
-      \retval >=0 ƒ^ƒCƒ€ƒXƒ^ƒ“ƒv [msec]
-      \retval <0 ƒGƒ‰[
+      \retval >=0 ã‚¿ã‚¤ãƒ ã‚¹ã‚¿ãƒ³ãƒ— [msec]
+      \retval <0 ã‚¨ãƒ©ãƒ¼
 
       Example
       \code
@@ -195,49 +203,49 @@ extern "C" {
       time_stamp = urg_time_stamp(&urg);
       after_ticks = get_pc_msec_function();
 
-      // ƒ^ƒCƒ€ƒXƒ^ƒ“ƒv‚É‚Â‚¢‚Ä‚ÌŒvZ
+      // ã‚¿ã‚¤ãƒ ã‚¹ã‚¿ãƒ³ãƒ—ã«ã¤ã„ã¦ã®è¨ˆç®—
       ...
 
       urg_stop_time_stamp_mode(&urg); \endcode
 
-      Ú‚µ‚­‚Í \ref sync_time_stamp.c ‚ğQÆ‚µ‚Ä‰º‚³‚¢B
+      è©³ã—ãã¯ \ref sync_time_stamp.c ã‚’å‚ç…§ã—ã¦ä¸‹ã•ã„ã€‚
     */
     extern long urg_time_stamp(urg_t *urg);
 
 
-    /*! \~japanese ƒ^ƒCƒ€ƒXƒ^ƒ“ƒvƒ‚[ƒh‚ÌI—¹ */
+    /*! \~japanese ã‚¿ã‚¤ãƒ ã‚¹ã‚¿ãƒ³ãƒ—ãƒ¢ãƒ¼ãƒ‰ã®çµ‚äº† */
     extern int urg_stop_time_stamp_mode(urg_t *urg);
 
 
     /*!
       \~japanese
-      \brief ‹——£ƒf[ƒ^‚Ìæ“¾‚ğŠJn
+      \brief è·é›¢ãƒ‡ãƒ¼ã‚¿ã®å–å¾—ã‚’é–‹å§‹
 
-      ‹——£ƒf[ƒ^‚Ìæ“¾‚ğŠJn‚µ‚Ü‚·BÀÛ‚Ìƒf[ƒ^‚Í urg_get_distance(), urg_get_distance_intensity(), urg_get_multiecho(), urg_get_multiecho_intensity() ‚Åæ“¾‚Å‚«‚Ü‚·B
+      è·é›¢ãƒ‡ãƒ¼ã‚¿ã®å–å¾—ã‚’é–‹å§‹ã—ã¾ã™ã€‚å®Ÿéš›ã®ãƒ‡ãƒ¼ã‚¿ã¯ urg_get_distance(), urg_get_distance_intensity(), urg_get_multiecho(), urg_get_multiecho_intensity() ã§å–å¾—ã§ãã¾ã™ã€‚
 
-      \param[in,out] urg URG ƒZƒ“ƒTŠÇ—
-      \param[in] type ƒf[ƒ^Eƒ^ƒCƒv
-      \param[in] scan_times ƒf[ƒ^‚Ìæ“¾‰ñ”
-      \param[in] skip_scan ƒf[ƒ^‚Ìæ“¾ŠÔŠu
+      \param[in,out] urg URG ã‚»ãƒ³ã‚µç®¡ç†
+      \param[in] type ãƒ‡ãƒ¼ã‚¿ãƒ»ã‚¿ã‚¤ãƒ—
+      \param[in] scan_times ãƒ‡ãƒ¼ã‚¿ã®å–å¾—å›æ•°
+      \param[in] skip_scan ãƒ‡ãƒ¼ã‚¿ã®å–å¾—é–“éš”
 
-      \retval 0 ³í
-      \retval <0 ƒGƒ‰[
+      \retval 0 æ­£å¸¸
+      \retval <0 ã‚¨ãƒ©ãƒ¼
 
-      type ‚É‚Íæ“¾‚·‚éƒf[ƒ^‚Ìí—Ş‚ğw’è‚µ‚Ü‚·B
+      type ã«ã¯å–å¾—ã™ã‚‹ãƒ‡ãƒ¼ã‚¿ã®ç¨®é¡ã‚’æŒ‡å®šã—ã¾ã™ã€‚
 
-      - #URG_DISTANCE ... ‹——£ƒf[ƒ^
-      - #URG_DISTANCE_INTENSITY ... ‹——£ƒf[ƒ^‚Æ‹­“xƒf[ƒ^
-      - #URG_MULTIECHO ... ƒ}ƒ‹ƒ`ƒGƒR[”Å‚Ì‹——£ƒf[ƒ^
-      - #URG_MULTIECHO_INTENSITY ... ƒ}ƒ‹ƒ`ƒGƒR[”Å‚Ì(‹——£ƒf[ƒ^‚Æ‹­“xƒf[ƒ^)
+      - #URG_DISTANCE ... è·é›¢ãƒ‡ãƒ¼ã‚¿
+      - #URG_DISTANCE_INTENSITY ... è·é›¢ãƒ‡ãƒ¼ã‚¿ã¨å¼·åº¦ãƒ‡ãƒ¼ã‚¿
+      - #URG_MULTIECHO ... ãƒãƒ«ãƒã‚¨ã‚³ãƒ¼ç‰ˆã®è·é›¢ãƒ‡ãƒ¼ã‚¿
+      - #URG_MULTIECHO_INTENSITY ... ãƒãƒ«ãƒã‚¨ã‚³ãƒ¼ç‰ˆã®(è·é›¢ãƒ‡ãƒ¼ã‚¿ã¨å¼·åº¦ãƒ‡ãƒ¼ã‚¿)
 
-      scan_times ‚Í‰½‰ñ‚Ìƒf[ƒ^‚ğæ“¾‚·‚é‚©‚ğ 0 ˆÈã‚Ì”‚Åw’è‚µ‚Ü‚·B‚½‚¾‚µA0 ‚Ü‚½‚Í #URG_SCAN_INFINITY ‚ğw’è‚µ‚½ê‡‚ÍA–³ŒÀ‰ñ‚Ìƒf[ƒ^‚ğæ“¾‚µ‚Ü‚·B\n
-      ŠJn‚µ‚½Œv‘ª‚ğ’†’f‚·‚é‚É‚Í urg_stop_measurement() ‚ğg‚¢‚Ü‚·B
+      scan_times ã¯ä½•å›ã®ãƒ‡ãƒ¼ã‚¿ã‚’å–å¾—ã™ã‚‹ã‹ã‚’ 0 ä»¥ä¸Šã®æ•°ã§æŒ‡å®šã—ã¾ã™ã€‚ãŸã ã—ã€0 ã¾ãŸã¯ #URG_SCAN_INFINITY ã‚’æŒ‡å®šã—ãŸå ´åˆã¯ã€ç„¡é™å›ã®ãƒ‡ãƒ¼ã‚¿ã‚’å–å¾—ã—ã¾ã™ã€‚\n
+      é–‹å§‹ã—ãŸè¨ˆæ¸¬ã‚’ä¸­æ–­ã™ã‚‹ã«ã¯ urg_stop_measurement() ã‚’ä½¿ã„ã¾ã™ã€‚
 
-      skip_scan ‚Íƒ~ƒ‰[‚Ì‰ñ“]”‚Ì‚¤‚¿A‚P‰ñ‚ÌƒXƒLƒƒƒ“Œã‚É‰½‰ñƒXƒLƒƒƒ“‚µ‚È‚¢‚©‚ğw’è‚µ‚Ü‚·Bskip_scan ‚Éw’è‚Å‚«‚é”ÍˆÍ‚Í [0, 9] ‚Å‚·B
+      skip_scan ã¯ãƒŸãƒ©ãƒ¼ã®å›è»¢æ•°ã®ã†ã¡ã€ï¼‘å›ã®ã‚¹ã‚­ãƒ£ãƒ³å¾Œã«ä½•å›ã‚¹ã‚­ãƒ£ãƒ³ã—ãªã„ã‹ã‚’æŒ‡å®šã—ã¾ã™ã€‚skip_scan ã«æŒ‡å®šã§ãã‚‹ç¯„å›²ã¯ [0, 9] ã§ã™ã€‚
 
-      \image html skip_scan_image.png ‰½‰ñ‚É‚P‰ñ‚¾‚¯Œv‘ª‚·‚é‚©
+      \image html skip_scan_image.png ä½•å›ã«ï¼‘å›ã ã‘è¨ˆæ¸¬ã™ã‚‹ã‹
 
-      ‚½‚Æ‚¦‚ÎAƒ~ƒ‰[‚Ì‚P‰ñ“]‚ª 100 [msec] ‚ÌƒZƒ“ƒT‚Å skip_scan ‚É 1 ‚ğw’è‚µ‚½ê‡Aƒf[ƒ^‚Ìæ“¾ŠÔŠu‚Í 200 [msec] ‚É‚È‚è‚Ü‚·B
+      ãŸã¨ãˆã°ã€ãƒŸãƒ©ãƒ¼ã®ï¼‘å›è»¢ãŒ 100 [msec] ã®ã‚»ãƒ³ã‚µã§ skip_scan ã« 1 ã‚’æŒ‡å®šã—ãŸå ´åˆã€ãƒ‡ãƒ¼ã‚¿ã®å–å¾—é–“éš”ã¯ 200 [msec] ã«ãªã‚Šã¾ã™ã€‚
 
       Example
       \code
@@ -247,7 +255,7 @@ extern "C" {
       for (i = 0; i < CAPTURE_TIMES; ++i) {
       int n = urg_get_distance(&urg, data, &time_stamp);
 
-      // óM‚µ‚½ƒf[ƒ^‚Ì—˜—p
+      // å—ä¿¡ã—ãŸãƒ‡ãƒ¼ã‚¿ã®åˆ©ç”¨
       ...
       } \endcode
 
@@ -260,20 +268,20 @@ extern "C" {
 
     /*!
       \~japanese
-      \brief ‹——£ƒf[ƒ^‚Ìæ“¾
+      \brief è·é›¢ãƒ‡ãƒ¼ã‚¿ã®å–å¾—
 
-      ƒZƒ“ƒT‚©‚ç‹——£ƒf[ƒ^‚ğæ“¾‚µ‚Ü‚·B–‘O‚É urg_start_measurement() ‚ğ #URG_DISTANCE w’è‚ÅŒÄ‚Ño‚µ‚Ä‚¨‚­•K—v‚ª‚ ‚è‚Ü‚·B
+      ã‚»ãƒ³ã‚µã‹ã‚‰è·é›¢ãƒ‡ãƒ¼ã‚¿ã‚’å–å¾—ã—ã¾ã™ã€‚äº‹å‰ã« urg_start_measurement() ã‚’ #URG_DISTANCE æŒ‡å®šã§å‘¼ã³å‡ºã—ã¦ãŠãå¿…è¦ãŒã‚ã‚Šã¾ã™ã€‚
 
-      \param[in,out] urg URG ƒZƒ“ƒTŠÇ—
-      \param[out] data ‹——£ƒf[ƒ^ [mm]
-      \param[out] time_stamp ƒ^ƒCƒ€ƒXƒ^ƒ“ƒv [msec]
+      \param[in,out] urg URG ã‚»ãƒ³ã‚µç®¡ç†
+      \param[out] data è·é›¢ãƒ‡ãƒ¼ã‚¿ [mm]
+      \param[out] time_stamp ã‚¿ã‚¤ãƒ ã‚¹ã‚¿ãƒ³ãƒ— [msec]
 
-      \retval >=0 óM‚µ‚½ƒf[ƒ^ŒÂ”
-      \retval <0 ƒGƒ‰[
+      \retval >=0 å—ä¿¡ã—ãŸãƒ‡ãƒ¼ã‚¿å€‹æ•°
+      \retval <0 ã‚¨ãƒ©ãƒ¼
 
-      data ‚É‚ÍAƒZƒ“ƒT‚©‚çæ“¾‚µ‚½‹——£ƒf[ƒ^‚ªŠi”[‚³‚ê‚Ü‚·Bdata ‚Íƒf[ƒ^‚ğŠi”[‚·‚é‚ÌƒTƒCƒY‚ğŠm•Û‚µ‚Ä‚¨‚­•K—v‚ª‚ ‚è‚Ü‚·Bdata ‚ÉŠi”[‚³‚ê‚éƒf[ƒ^”‚Í urg_max_data_size() ‚Åæ“¾‚Å‚«‚Ü‚·B
+      data ã«ã¯ã€ã‚»ãƒ³ã‚µã‹ã‚‰å–å¾—ã—ãŸè·é›¢ãƒ‡ãƒ¼ã‚¿ãŒæ ¼ç´ã•ã‚Œã¾ã™ã€‚data ã¯ãƒ‡ãƒ¼ã‚¿ã‚’æ ¼ç´ã™ã‚‹ã®ã‚µã‚¤ã‚ºã‚’ç¢ºä¿ã—ã¦ãŠãå¿…è¦ãŒã‚ã‚Šã¾ã™ã€‚data ã«æ ¼ç´ã•ã‚Œã‚‹ãƒ‡ãƒ¼ã‚¿æ•°ã¯ urg_max_data_size() ã§å–å¾—ã§ãã¾ã™ã€‚
 
-      time_stamp ‚É‚ÍAƒZƒ“ƒT“à•”‚Ìƒ^ƒCƒ€ƒXƒ^ƒ“ƒv‚ªŠi”[‚³‚ê‚Ü‚·Btime_stamp ‚ğæ“¾‚µ‚½‚­‚È‚¢ê‡ NULL ‚ğw’è‚µ‚Ä‰º‚³‚¢B
+      time_stamp ã«ã¯ã€ã‚»ãƒ³ã‚µå†…éƒ¨ã®ã‚¿ã‚¤ãƒ ã‚¹ã‚¿ãƒ³ãƒ—ãŒæ ¼ç´ã•ã‚Œã¾ã™ã€‚time_stamp ã‚’å–å¾—ã—ãŸããªã„å ´åˆ NULL ã‚’æŒ‡å®šã—ã¦ä¸‹ã•ã„ã€‚
 
       Example
       \code
@@ -281,13 +289,13 @@ extern "C" {
 
       ...
 
-      // ƒf[ƒ^‚Ì‚İæ“¾‚·‚é
+      // ãƒ‡ãƒ¼ã‚¿ã®ã¿å–å¾—ã™ã‚‹
       urg_start_measurement(&urg, URG_DISTANCE, 1, 0);
       int n = urg_get_distance(&urg, data, NULL);
 
       ...
 
-      // ƒf[ƒ^‚Æƒ^ƒCƒ€ƒXƒ^ƒ“ƒv‚ğæ“¾‚·‚é
+      // ãƒ‡ãƒ¼ã‚¿ã¨ã‚¿ã‚¤ãƒ ã‚¹ã‚¿ãƒ³ãƒ—ã‚’å–å¾—ã™ã‚‹
       long time_stamp;
       urg_start_measurement(&urg, URG_DISTANCE, 1, 0);
       n = urg_get_distance(&urg, data, &time_stamp); \endcode
@@ -300,23 +308,23 @@ extern "C" {
 
     /*!
       \~japanese
-      \brief ‹——£‚Æ‹­“xƒf[ƒ^‚Ìæ“¾
+      \brief è·é›¢ã¨å¼·åº¦ãƒ‡ãƒ¼ã‚¿ã®å–å¾—
 
-      urg_get_distance() ‚É‰Á‚¦A‹­“xƒf[ƒ^‚Ìæ“¾‚ª‚Å‚«‚éŠÖ”‚Å‚·B–‘O‚É urg_start_measurement() ‚ğ #URG_DISTANCE_INTENSITY w’è‚ÅŒÄ‚Ño‚µ‚Ä‚¨‚­•K—v‚ª‚ ‚è‚Ü‚·B
+      urg_get_distance() ã«åŠ ãˆã€å¼·åº¦ãƒ‡ãƒ¼ã‚¿ã®å–å¾—ãŒã§ãã‚‹é–¢æ•°ã§ã™ã€‚äº‹å‰ã« urg_start_measurement() ã‚’ #URG_DISTANCE_INTENSITY æŒ‡å®šã§å‘¼ã³å‡ºã—ã¦ãŠãå¿…è¦ãŒã‚ã‚Šã¾ã™ã€‚
 
-      \param[in,out] urg URG ƒZƒ“ƒTŠÇ—
-      \param[out] data ‹——£ƒf[ƒ^ [mm]
-      \param[out] intensity ‹­“xƒf[ƒ^
-      \param[out] time_stamp ƒ^ƒCƒ€ƒXƒ^ƒ“ƒv [msec]
+      \param[in,out] urg URG ã‚»ãƒ³ã‚µç®¡ç†
+      \param[out] data è·é›¢ãƒ‡ãƒ¼ã‚¿ [mm]
+      \param[out] intensity å¼·åº¦ãƒ‡ãƒ¼ã‚¿
+      \param[out] time_stamp ã‚¿ã‚¤ãƒ ã‚¹ã‚¿ãƒ³ãƒ— [msec]
 
-      \retval >=0 óM‚µ‚½ƒf[ƒ^ŒÂ”
-      \retval <0 ƒGƒ‰[
+      \retval >=0 å—ä¿¡ã—ãŸãƒ‡ãƒ¼ã‚¿å€‹æ•°
+      \retval <0 ã‚¨ãƒ©ãƒ¼
 
-      ‹­“xƒf[ƒ^‚Æ‚ÍA‹——£ŒvZ‚Ég‚Á‚½”gŒ`‚Ì”½Ë‹­“x‚Å‚ ‚èAƒZƒ“ƒT‚ÌƒVƒŠ[ƒY–ˆ‚É“Á«‚ªˆÙ‚È‚è‚Ü‚·B ‹­“xƒf[ƒ^‚ğg‚¤‚±‚Æ‚ÅA•¨‘Ì‚Ì”½Ë—¦‚âŠÂ‹«‚Ì‘å‚Ü‚©‚È”Z’W‚ğ„‘ª‚Å‚«‚Ü‚·B
+      å¼·åº¦ãƒ‡ãƒ¼ã‚¿ã¨ã¯ã€è·é›¢è¨ˆç®—ã«ä½¿ã£ãŸæ³¢å½¢ã®åå°„å¼·åº¦ã§ã‚ã‚Šã€ã‚»ãƒ³ã‚µã®ã‚·ãƒªãƒ¼ã‚ºæ¯ã«ç‰¹æ€§ãŒç•°ãªã‚Šã¾ã™ã€‚ å¼·åº¦ãƒ‡ãƒ¼ã‚¿ã‚’ä½¿ã†ã“ã¨ã§ã€ç‰©ä½“ã®åå°„ç‡ã‚„ç’°å¢ƒã®å¤§ã¾ã‹ãªæ¿ƒæ·¡ã‚’æ¨æ¸¬ã§ãã¾ã™ã€‚
 
-      data, time_stamp ‚É‚Â‚¢‚Ä‚Í urg_get_distance() ‚Æ“¯‚¶‚Å‚·B
+      data, time_stamp ã«ã¤ã„ã¦ã¯ urg_get_distance() ã¨åŒã˜ã§ã™ã€‚
 
-      intensity ‚É‚ÍAƒZƒ“ƒT‚©‚çæ“¾‚µ‚½‹­“xƒf[ƒ^‚ªŠi”[‚³‚ê‚Ü‚·Bintensity ‚Íƒf[ƒ^‚ğŠi”[‚·‚é‚ÌƒTƒCƒY‚ğŠm•Û‚µ‚Ä‚¨‚­•K—v‚ª‚ ‚è‚Ü‚·Bintensity ‚ÉŠi”[‚³‚ê‚éƒf[ƒ^”‚Í urg_max_data_size() ‚Åæ“¾‚Å‚«‚Ü‚·B
+      intensity ã«ã¯ã€ã‚»ãƒ³ã‚µã‹ã‚‰å–å¾—ã—ãŸå¼·åº¦ãƒ‡ãƒ¼ã‚¿ãŒæ ¼ç´ã•ã‚Œã¾ã™ã€‚intensity ã¯ãƒ‡ãƒ¼ã‚¿ã‚’æ ¼ç´ã™ã‚‹ã®ã‚µã‚¤ã‚ºã‚’ç¢ºä¿ã—ã¦ãŠãå¿…è¦ãŒã‚ã‚Šã¾ã™ã€‚intensity ã«æ ¼ç´ã•ã‚Œã‚‹ãƒ‡ãƒ¼ã‚¿æ•°ã¯ urg_max_data_size() ã§å–å¾—ã§ãã¾ã™ã€‚
 
       \~
       Example
@@ -340,36 +348,36 @@ extern "C" {
 
     /*!
       \~japanese
-      \brief ‹——£ƒf[ƒ^‚Ìæ“¾ (ƒ}ƒ‹ƒ`ƒGƒR[”Å)
+      \brief è·é›¢ãƒ‡ãƒ¼ã‚¿ã®å–å¾— (ãƒãƒ«ãƒã‚¨ã‚³ãƒ¼ç‰ˆ)
 
-      ƒ}ƒ‹ƒ`ƒGƒR[”Å‚Ì‹——£ƒf[ƒ^æ“¾ŠÖ”‚Å‚·B–‘O‚É urg_start_measurement() ‚ğ #URG_MULTIECHO w’è‚ÅŒÄ‚Ño‚µ‚Ä‚¨‚­•K—v‚ª‚ ‚è‚Ü‚·B
+      ãƒãƒ«ãƒã‚¨ã‚³ãƒ¼ç‰ˆã®è·é›¢ãƒ‡ãƒ¼ã‚¿å–å¾—é–¢æ•°ã§ã™ã€‚äº‹å‰ã« urg_start_measurement() ã‚’ #URG_MULTIECHO æŒ‡å®šã§å‘¼ã³å‡ºã—ã¦ãŠãå¿…è¦ãŒã‚ã‚Šã¾ã™ã€‚
 
-      \param[in,out] urg URG ƒZƒ“ƒTŠÇ—
-      \param[out] data_multi ‹——£ƒf[ƒ^ [mm]
-      \param[out] time_stamp ƒ^ƒCƒ€ƒXƒ^ƒ“ƒv [msec]
+      \param[in,out] urg URG ã‚»ãƒ³ã‚µç®¡ç†
+      \param[out] data_multi è·é›¢ãƒ‡ãƒ¼ã‚¿ [mm]
+      \param[out] time_stamp ã‚¿ã‚¤ãƒ ã‚¹ã‚¿ãƒ³ãƒ— [msec]
 
-      \retval >=0 óM‚µ‚½ƒf[ƒ^ŒÂ”
-      \retval <0 ƒGƒ‰[
+      \retval >=0 å—ä¿¡ã—ãŸãƒ‡ãƒ¼ã‚¿å€‹æ•°
+      \retval <0 ã‚¨ãƒ©ãƒ¼
 
-      ƒ}ƒ‹ƒ`ƒGƒR[‚Æ‚Í•¡”‚Ì‹——£ƒf[ƒ^‚Å‚·B ƒ}ƒ‹ƒ`ƒGƒR[‚ÍA‚P‚Â‚ÌƒŒ[ƒU”­Œõ‚É‚¨‚¢‚Ä•¡”‚Ì‹——£ƒf[ƒ^‚ª“¾‚ç‚ê‚½‚Æ‚«‚É“¾‚ç‚ê‚Ü‚·B
+      ãƒãƒ«ãƒã‚¨ã‚³ãƒ¼ã¨ã¯è¤‡æ•°ã®è·é›¢ãƒ‡ãƒ¼ã‚¿ã§ã™ã€‚ ãƒãƒ«ãƒã‚¨ã‚³ãƒ¼ã¯ã€ï¼‘ã¤ã®ãƒ¬ãƒ¼ã‚¶ç™ºå…‰ã«ãŠã„ã¦è¤‡æ•°ã®è·é›¢ãƒ‡ãƒ¼ã‚¿ãŒå¾—ã‚‰ã‚ŒãŸã¨ãã«å¾—ã‚‰ã‚Œã¾ã™ã€‚
 
-      \image html multiecho_image.png ƒ}ƒ‹ƒ`ƒGƒR[‚ÌƒCƒ[ƒW}
+      \image html multiecho_image.png ãƒãƒ«ãƒã‚¨ã‚³ãƒ¼ã®ã‚¤ãƒ¡ãƒ¼ã‚¸å›³
 
-      time_stamp ‚É‚Â‚¢‚Ä‚Í urg_get_distance() ‚Æ“¯‚¶‚Å‚·B
+      time_stamp ã«ã¤ã„ã¦ã¯ urg_get_distance() ã¨åŒã˜ã§ã™ã€‚
 
-      data_multi ‚É‚ÍAƒZƒ“ƒT‚©‚çæ“¾‚µ‚½‹——£ƒf[ƒ^‚ª‚P‚Â‚Ì step ‚ ‚½‚èÅ‘å‚Å #URG_MAX_ECHO (3 ‚Â)Ši”[‚³‚ê‚Ü‚·Bƒ}ƒ‹ƒ`ƒGƒR[‚ª‘¶İ‚µ‚È‚¢€–Ú‚Ìƒf[ƒ^’l‚Í -1 ‚ªŠi”[‚³‚ê‚Ä‚¢‚Ü‚·B
+      data_multi ã«ã¯ã€ã‚»ãƒ³ã‚µã‹ã‚‰å–å¾—ã—ãŸè·é›¢ãƒ‡ãƒ¼ã‚¿ãŒï¼‘ã¤ã® step ã‚ãŸã‚Šæœ€å¤§ã§ #URG_MAX_ECHO (3 ã¤)æ ¼ç´ã•ã‚Œã¾ã™ã€‚ãƒãƒ«ãƒã‚¨ã‚³ãƒ¼ãŒå­˜åœ¨ã—ãªã„é …ç›®ã®ãƒ‡ãƒ¼ã‚¿å€¤ã¯ -1 ãŒæ ¼ç´ã•ã‚Œã¦ã„ã¾ã™ã€‚
 
       \verbatim
-      data_multi[0] ... step n ‚Ì‹——£ƒf[ƒ^ (1 ‚Â‚ß)
-      data_multi[1] ... step n ‚Ì‹——£ƒf[ƒ^ (2 ‚Â‚ß)
-      data_multi[2] ... step n ‚Ì‹——£ƒf[ƒ^ (3 ‚Â‚ß)
-      data_multi[3] ... step (n + 1) ‚Ì ‹——£ƒf[ƒ^ (1 ‚Â‚ß)
-      data_multi[4] ... step (n + 1) ‚Ì ‹——£ƒf[ƒ^ (2 ‚Â‚ß)
-      data_multi[5] ... step (n + 1) ‚Ì ‹——£ƒf[ƒ^ (3 ‚Â‚ß)
+      data_multi[0] ... step n ã®è·é›¢ãƒ‡ãƒ¼ã‚¿ (1 ã¤ã‚)
+      data_multi[1] ... step n ã®è·é›¢ãƒ‡ãƒ¼ã‚¿ (2 ã¤ã‚)
+      data_multi[2] ... step n ã®è·é›¢ãƒ‡ãƒ¼ã‚¿ (3 ã¤ã‚)
+      data_multi[3] ... step (n + 1) ã® è·é›¢ãƒ‡ãƒ¼ã‚¿ (1 ã¤ã‚)
+      data_multi[4] ... step (n + 1) ã® è·é›¢ãƒ‡ãƒ¼ã‚¿ (2 ã¤ã‚)
+      data_multi[5] ... step (n + 1) ã® è·é›¢ãƒ‡ãƒ¼ã‚¿ (3 ã¤ã‚)
       ... \endverbatim
 
-      Ši”[‡‚ÍAŠe step ‚É‚¨‚¢‚Ä urg_get_distance() ‚Ì‚Æ‚«‚Æ“¯‚¶‹——£‚Ìƒf[ƒ^‚ª (3n + 0) ‚ÌˆÊ’u‚ÉŠi”[‚³‚êA‚»‚êˆÈŠO‚Ìƒf[ƒ^‚ª (3n + 1), (3n + 2) ‚ÌˆÊ’u‚É~‡‚ÉŠi”[‚³‚ê‚Ü‚·B\n
-      ‚Â‚Ü‚è data_multi[3n + 1] >= data_multi[3n + 2] ‚É‚È‚é‚±‚Æ‚Í•ÛØ‚³‚ê‚Ü‚·‚ª data_multi[3n + 0] ‚Æ data_multi[3n + 1] ‚ÌŠÖŒW‚Í–¢’è‹`‚Å‚·B(data_multi[3n + 1] == data_multi[3n + 2] ‚ª¬‚è—§‚Â‚Ì‚Íƒf[ƒ^’l‚ª -1 ‚Ì‚Æ‚«B)
+      æ ¼ç´é †ã¯ã€å„ step ã«ãŠã„ã¦ urg_get_distance() ã®ã¨ãã¨åŒã˜è·é›¢ã®ãƒ‡ãƒ¼ã‚¿ãŒ (3n + 0) ã®ä½ç½®ã«æ ¼ç´ã•ã‚Œã€ãã‚Œä»¥å¤–ã®ãƒ‡ãƒ¼ã‚¿ãŒ (3n + 1), (3n + 2) ã®ä½ç½®ã«é™é †ã«æ ¼ç´ã•ã‚Œã¾ã™ã€‚\n
+      ã¤ã¾ã‚Š data_multi[3n + 1] >= data_multi[3n + 2] ã«ãªã‚‹ã“ã¨ã¯ä¿è¨¼ã•ã‚Œã¾ã™ãŒ data_multi[3n + 0] ã¨ data_multi[3n + 1] ã®é–¢ä¿‚ã¯æœªå®šç¾©ã§ã™ã€‚(data_multi[3n + 1] == data_multi[3n + 2] ãŒæˆã‚Šç«‹ã¤ã®ã¯ãƒ‡ãƒ¼ã‚¿å€¤ãŒ -1 ã®ã¨ãã€‚)
 
       \~
       Example
@@ -389,21 +397,21 @@ extern "C" {
 
     /*!
       \~japanese
-      \brief ‹——£‚Æ‹­“xƒf[ƒ^‚Ìæ“¾ (ƒ}ƒ‹ƒ`ƒGƒR[”Å)
+      \brief è·é›¢ã¨å¼·åº¦ãƒ‡ãƒ¼ã‚¿ã®å–å¾— (ãƒãƒ«ãƒã‚¨ã‚³ãƒ¼ç‰ˆ)
 
-      urg_get_multiecho() ‚É‰Á‚¦A‹­“xƒf[ƒ^‚Ìæ“¾‚Å‚«‚éŠÖ”‚Å‚·B–‘O‚É urg_start_measurement() ‚ğ #URG_MULTIECHO_INTENSITY w’è‚ÅŒÄ‚Ño‚µ‚Ä‚¨‚­•K—v‚ª‚ ‚è‚Ü‚·B
+      urg_get_multiecho() ã«åŠ ãˆã€å¼·åº¦ãƒ‡ãƒ¼ã‚¿ã®å–å¾—ã§ãã‚‹é–¢æ•°ã§ã™ã€‚äº‹å‰ã« urg_start_measurement() ã‚’ #URG_MULTIECHO_INTENSITY æŒ‡å®šã§å‘¼ã³å‡ºã—ã¦ãŠãå¿…è¦ãŒã‚ã‚Šã¾ã™ã€‚
 
-      \param[in,out] urg URG ƒZƒ“ƒTŠÇ—
-      \param[out] data_multi ‹——£ƒf[ƒ^ [mm]
-      \param[out] intensity_multi ‹­“xƒf[ƒ^
-      \param[out] time_stamp ƒ^ƒCƒ€ƒXƒ^ƒ“ƒv [msec]
+      \param[in,out] urg URG ã‚»ãƒ³ã‚µç®¡ç†
+      \param[out] data_multi è·é›¢ãƒ‡ãƒ¼ã‚¿ [mm]
+      \param[out] intensity_multi å¼·åº¦ãƒ‡ãƒ¼ã‚¿
+      \param[out] time_stamp ã‚¿ã‚¤ãƒ ã‚¹ã‚¿ãƒ³ãƒ— [msec]
 
-      \retval >=0 óM‚µ‚½ƒf[ƒ^ŒÂ”
-      \retval <0 ƒGƒ‰[
+      \retval >=0 å—ä¿¡ã—ãŸãƒ‡ãƒ¼ã‚¿å€‹æ•°
+      \retval <0 ã‚¨ãƒ©ãƒ¼
 
-      data_multi, time_stamp ‚É‚Â‚¢‚Ä‚Í urg_get_multiecho() ‚Æ“¯‚¶‚Å‚·B
+      data_multi, time_stamp ã«ã¤ã„ã¦ã¯ urg_get_multiecho() ã¨åŒã˜ã§ã™ã€‚
 
-      intensity_multi ‚Ìƒf[ƒ^‚Ì•À‚Ñ‚Í data_multi ‚Æ‘Î‰‚µ‚½‚à‚Ì‚É‚È‚è‚Ü‚·Bintensity_multi ‚ÉŠi”[‚³‚ê‚éƒf[ƒ^”‚Í urg_max_data_size() ‚Åæ“¾‚Å‚«‚Ü‚·B
+      intensity_multi ã®ãƒ‡ãƒ¼ã‚¿ã®ä¸¦ã³ã¯ data_multi ã¨å¯¾å¿œã—ãŸã‚‚ã®ã«ãªã‚Šã¾ã™ã€‚intensity_multi ã«æ ¼ç´ã•ã‚Œã‚‹ãƒ‡ãƒ¼ã‚¿æ•°ã¯ urg_max_data_size() ã§å–å¾—ã§ãã¾ã™ã€‚
 
       \~
       Example
@@ -428,14 +436,14 @@ extern "C" {
 
     /*!
       \~japanese
-      \brief Œv‘ª‚ğ’†’f‚µAƒŒ[ƒU‚ğÁ“”‚³‚¹‚Ü‚·
+      \brief è¨ˆæ¸¬ã‚’ä¸­æ–­ã—ã€ãƒ¬ãƒ¼ã‚¶ã‚’æ¶ˆç¯ã•ã›ã¾ã™
 
-      \ref urg_start_measurement() ‚ÌŒv‘ª‚ğ’†’f‚µ‚Ü‚·B
+      \ref urg_start_measurement() ã®è¨ˆæ¸¬ã‚’ä¸­æ–­ã—ã¾ã™ã€‚
 
-      \param[in,out] urg URG ƒZƒ“ƒTŠÇ—
+      \param[in,out] urg URG ã‚»ãƒ³ã‚µç®¡ç†
 
-      \retval 0 ³í
-      \retval <0 ƒGƒ‰[
+      \retval 0 æ­£å¸¸
+      \retval <0 ã‚¨ãƒ©ãƒ¼
 
       \~
       Example
@@ -454,39 +462,39 @@ extern "C" {
 
     /*!
       \~japanese
-      \brief Œv‘ª”ÍˆÍ‚ğİ’è‚µ‚Ü‚·
+      \brief è¨ˆæ¸¬ç¯„å›²ã‚’è¨­å®šã—ã¾ã™
 
-      ƒZƒ“ƒT‚ªŒv‘ª‚·‚é”ÍˆÍ‚ğ step ’l‚Åw’è‚µ‚Ü‚·Burg_get_distance() ‚È‚Ç‚Ì‹——£ƒf[ƒ^æ“¾‚ÌŠÖ”‚Å•Ô‚³‚ê‚éƒf[ƒ^”‚ÍA‚±‚±‚Åw’è‚µ‚½”ÍˆÍ‚Å§ŒÀ‚³‚ê‚Ü‚·B
+      ã‚»ãƒ³ã‚µãŒè¨ˆæ¸¬ã™ã‚‹ç¯„å›²ã‚’ step å€¤ã§æŒ‡å®šã—ã¾ã™ã€‚urg_get_distance() ãªã©ã®è·é›¢ãƒ‡ãƒ¼ã‚¿å–å¾—ã®é–¢æ•°ã§è¿”ã•ã‚Œã‚‹ãƒ‡ãƒ¼ã‚¿æ•°ã¯ã€ã“ã“ã§æŒ‡å®šã—ãŸç¯„å›²ã§åˆ¶é™ã•ã‚Œã¾ã™ã€‚
 
-      \param[in,out] urg URG ƒZƒ“ƒTŠÇ—
-      \param[in] first_step Œv‘ª‚ÌŠJn step
-      \param[in] last_step Œv‘ª‚ÌI—¹ step
-      \param[in] skip_step Œv‘ªƒf[ƒ^‚ğƒOƒ‹[ƒsƒ“ƒO‚·‚éŒÂ”
+      \param[in,out] urg URG ã‚»ãƒ³ã‚µç®¡ç†
+      \param[in] first_step è¨ˆæ¸¬ã®é–‹å§‹ step
+      \param[in] last_step è¨ˆæ¸¬ã®çµ‚äº† step
+      \param[in] skip_step è¨ˆæ¸¬ãƒ‡ãƒ¼ã‚¿ã‚’ã‚°ãƒ«ãƒ¼ãƒ”ãƒ³ã‚°ã™ã‚‹å€‹æ•°
 
-      \retval 0 ³í
-      \retval <0 ƒGƒ‰[
+      \retval 0 æ­£å¸¸
+      \retval <0 ã‚¨ãƒ©ãƒ¼
 
-      ƒZƒ“ƒT‚Ì step ‚ÍAƒZƒ“ƒT³–Ê‚ğ 0 ‚Æ‚µAƒZƒ“ƒTã•”‚©‚çŒ©‚Ä”½Œv‚Ü‚í‚è‚ÌŒü‚«‚ª³‚Ì’l‚Æ‚È‚é‡‚ÉŠ„‚èU‚ç‚ê‚Ü‚·B
+      ã‚»ãƒ³ã‚µã® step ã¯ã€ã‚»ãƒ³ã‚µæ­£é¢ã‚’ 0 ã¨ã—ã€ã‚»ãƒ³ã‚µä¸Šéƒ¨ã‹ã‚‰è¦‹ã¦åæ™‚è¨ˆã¾ã‚ã‚Šã®å‘ããŒæ­£ã®å€¤ã¨ãªã‚‹é †ã«å‰²ã‚ŠæŒ¯ã‚‰ã‚Œã¾ã™ã€‚
 
-      \image html sensor_angle_image.png ƒZƒ“ƒT‚Æ step ‚ÌŠÖŒW
+      \image html sensor_angle_image.png ã‚»ãƒ³ã‚µã¨ step ã®é–¢ä¿‚
 
-      step ‚ÌŠÔŠu‚ÆAÅ‘å’lAÅ¬’l‚ÍƒZƒ“ƒTˆË‘¶‚Å‚·Bstep ’l‚ÌÅ‘å’lAÅ¬’l‚Í urg_step_min_max() ‚Åæ“¾‚Å‚«‚Ü‚·B\n
+      step ã®é–“éš”ã¨ã€æœ€å¤§å€¤ã€æœ€å°å€¤ã¯ã‚»ãƒ³ã‚µä¾å­˜ã§ã™ã€‚step å€¤ã®æœ€å¤§å€¤ã€æœ€å°å€¤ã¯ urg_step_min_max() ã§å–å¾—ã§ãã¾ã™ã€‚\n
 
-      first_step, last_step ‚Åƒf[ƒ^‚ÌŒv‘ª”ÍˆÍ‚ğw’è‚µ‚Ü‚·BŒv‘ª”ÍˆÍ‚Í [first_step, last_step] ‚Æ‚È‚è‚Ü‚·B
+      first_step, last_step ã§ãƒ‡ãƒ¼ã‚¿ã®è¨ˆæ¸¬ç¯„å›²ã‚’æŒ‡å®šã—ã¾ã™ã€‚è¨ˆæ¸¬ç¯„å›²ã¯ [first_step, last_step] ã¨ãªã‚Šã¾ã™ã€‚
 
-      skip_step ‚ÍAŒv‘ªƒf[ƒ^‚ğƒOƒ‹[ƒsƒ“ƒO‚·‚éŒÂ”‚ğw’è‚µ‚Ü‚·Bw’è‚Å‚«‚é’l‚Í [0, 99] ‚Å‚·B\n
-      skip_step ‚ÍAw’è‚³‚ê‚½”‚Ìƒf[ƒ^‚ğ 1 ‚Â‚É‚Ü‚Æ‚ß‚é‚±‚Æ‚ÅAƒZƒ“ƒT‚©‚çóM‚·‚éƒf[ƒ^—Ê‚ğŒ¸‚ç‚µA‹——£æ“¾‚ğs‚¤ŠÖ”‚Ì‰“š«‚ğ‚‚ß‚é‚Æ‚«‚Ég‚¢‚Ü‚·B‚½‚¾‚µAƒf[ƒ^‚ğ‚Ü‚Æ‚ß‚é‚½‚ßA“¾‚ç‚ê‚éƒf[ƒ^‚Ì•ª‰ğ”\‚ÍŒ¸‚è‚Ü‚·B
+      skip_step ã¯ã€è¨ˆæ¸¬ãƒ‡ãƒ¼ã‚¿ã‚’ã‚°ãƒ«ãƒ¼ãƒ”ãƒ³ã‚°ã™ã‚‹å€‹æ•°ã‚’æŒ‡å®šã—ã¾ã™ã€‚æŒ‡å®šã§ãã‚‹å€¤ã¯ [0, 99] ã§ã™ã€‚\n
+      skip_step ã¯ã€æŒ‡å®šã•ã‚ŒãŸæ•°ã®ãƒ‡ãƒ¼ã‚¿ã‚’ 1 ã¤ã«ã¾ã¨ã‚ã‚‹ã“ã¨ã§ã€ã‚»ãƒ³ã‚µã‹ã‚‰å—ä¿¡ã™ã‚‹ãƒ‡ãƒ¼ã‚¿é‡ã‚’æ¸›ã‚‰ã—ã€è·é›¢å–å¾—ã‚’è¡Œã†é–¢æ•°ã®å¿œç­”æ€§ã‚’é«˜ã‚ã‚‹ã¨ãã«ä½¿ã„ã¾ã™ã€‚ãŸã ã—ã€ãƒ‡ãƒ¼ã‚¿ã‚’ã¾ã¨ã‚ã‚‹ãŸã‚ã€å¾—ã‚‰ã‚Œã‚‹ãƒ‡ãƒ¼ã‚¿ã®åˆ†è§£èƒ½ã¯æ¸›ã‚Šã¾ã™ã€‚
 
-      —á‚¦‚ÎˆÈ‰º‚Ì‚æ‚¤‚È‹——£ƒf[ƒ^‚ª“¾‚ç‚ê‚éê‡‚É
+      ä¾‹ãˆã°ä»¥ä¸‹ã®ã‚ˆã†ãªè·é›¢ãƒ‡ãƒ¼ã‚¿ãŒå¾—ã‚‰ã‚Œã‚‹å ´åˆã«
       \verbatim
       100, 101, 102, 103, 104, 105, 106, 107, 108, 109
       \endverbatim
 
-      skip_step ‚É 2 ‚ğw’è‚·‚é‚ÆA“¾‚ç‚ê‚éƒf[ƒ^‚Í
+      skip_step ã« 2 ã‚’æŒ‡å®šã™ã‚‹ã¨ã€å¾—ã‚‰ã‚Œã‚‹ãƒ‡ãƒ¼ã‚¿ã¯
       \verbatim
       \endverbatim
 
-      ƒf[ƒ^‚ÍA‚Ü‚Æ‚ß‚éƒf[ƒ^‚Ì‚¤‚¿Aˆê”Ô¬‚³‚È’l‚Ìƒf[ƒ^‚ª—p‚¢‚ç‚ê‚Ü‚·B
+      ãƒ‡ãƒ¼ã‚¿ã¯ã€ã¾ã¨ã‚ã‚‹ãƒ‡ãƒ¼ã‚¿ã®ã†ã¡ã€ä¸€ç•ªå°ã•ãªå€¤ã®ãƒ‡ãƒ¼ã‚¿ãŒç”¨ã„ã‚‰ã‚Œã¾ã™ã€‚
 
       \~
       Example
@@ -508,51 +516,51 @@ extern "C" {
 
     /*!
       \~japanese
-      \brief ’ÊMƒf[ƒ^‚ÌƒTƒCƒY•ÏX
+      \brief é€šä¿¡ãƒ‡ãƒ¼ã‚¿ã®ã‚µã‚¤ã‚ºå¤‰æ›´
 
-      ‹——£ƒf[ƒ^‚ğƒZƒ“ƒT‚©‚çóM‚ÌÛ‚Ìƒf[ƒ^ƒTƒCƒY‚ğ•ÏX‚µ‚Ü‚·B
+      è·é›¢ãƒ‡ãƒ¼ã‚¿ã‚’ã‚»ãƒ³ã‚µã‹ã‚‰å—ä¿¡ã®éš›ã®ãƒ‡ãƒ¼ã‚¿ã‚µã‚¤ã‚ºã‚’å¤‰æ›´ã—ã¾ã™ã€‚
 
-      \param[in,out] urg URG ƒZƒ“ƒTŠÇ—
-      \param[in] data_byte ‹——£’l‚ğ•\Œ»‚·‚éƒf[ƒ^‚ÌƒoƒCƒg”
+      \param[in,out] urg URG ã‚»ãƒ³ã‚µç®¡ç†
+      \param[in] data_byte è·é›¢å€¤ã‚’è¡¨ç¾ã™ã‚‹ãƒ‡ãƒ¼ã‚¿ã®ãƒã‚¤ãƒˆæ•°
 
-      \retval 0 ¬Œ÷
-      \retval <0 ƒGƒ‰[
+      \retval 0 æˆåŠŸ
+      \retval <0 ã‚¨ãƒ©ãƒ¼
 
-      data_byte ‚É‚Í
+      data_byte ã«ã¯
 
-      - URG_COMMUNICATION_3_BYTE ... ‹——£‚ğ 3 byte ‚Å•\Œ»‚·‚é
-      - URG_COMMUNICATION_2_BYTE ... ‹——£‚ğ 2 byte ‚Å•\Œ»‚·‚é
+      - URG_COMMUNICATION_3_BYTE ... è·é›¢ã‚’ 3 byte ã§è¡¨ç¾ã™ã‚‹
+      - URG_COMMUNICATION_2_BYTE ... è·é›¢ã‚’ 2 byte ã§è¡¨ç¾ã™ã‚‹
 
-      ‚ğw’è‚Å‚«‚Ü‚·B\n
-      ‰Šúó‘Ô‚Å‚Í‹——£‚ğ 3 byte ‚Å•\Œ»‚·‚é‚æ‚¤‚É‚È‚Á‚Ä‚¢‚Ü‚·B‚±‚Ìİ’è‚ğ 2 byte ‚Éİ’è‚·‚é‚±‚Æ‚ÅAƒZƒ“ƒT‚©‚çóM‚·‚éƒf[ƒ^”‚Í 2/3 ‚É‚È‚è‚Ü‚·B‚½‚¾‚µAæ“¾‚Å‚«‚é‹——£‚ÌÅ‘å’l‚ª 4095 ‚É‚È‚é‚½‚ßAŠÏ‘ª‚µ‚½‚¢‘ÎÛ‚ª 4 [m] ˆÈ“à‚Ì”ÍˆÍ‚É‘¶İ‚·‚éê‡‚Ì‚İ—˜—p‚µ‚Ä‰º‚³‚¢B
+      ã‚’æŒ‡å®šã§ãã¾ã™ã€‚\n
+      åˆæœŸçŠ¶æ…‹ã§ã¯è·é›¢ã‚’ 3 byte ã§è¡¨ç¾ã™ã‚‹ã‚ˆã†ã«ãªã£ã¦ã„ã¾ã™ã€‚ã“ã®è¨­å®šã‚’ 2 byte ã«è¨­å®šã™ã‚‹ã“ã¨ã§ã€ã‚»ãƒ³ã‚µã‹ã‚‰å—ä¿¡ã™ã‚‹ãƒ‡ãƒ¼ã‚¿æ•°ã¯ 2/3 ã«ãªã‚Šã¾ã™ã€‚ãŸã ã—ã€å–å¾—ã§ãã‚‹è·é›¢ã®æœ€å¤§å€¤ãŒ 4095 ã«ãªã‚‹ãŸã‚ã€è¦³æ¸¬ã—ãŸã„å¯¾è±¡ãŒ 4 [m] ä»¥å†…ã®ç¯„å›²ã«å­˜åœ¨ã™ã‚‹å ´åˆã®ã¿åˆ©ç”¨ã—ã¦ä¸‹ã•ã„ã€‚
     */
     extern int urg_set_communication_data_size(urg_t *urg,
                                                urg_range_data_byte_t data_byte);
 
 
-    /*! \~japanese ƒŒ[ƒU‚ğ”­Œõ‚³‚¹‚é */
+    /*! \~japanese ãƒ¬ãƒ¼ã‚¶ã‚’ç™ºå…‰ã•ã›ã‚‹ */
     extern int urg_laser_on(urg_t *urg);
 
 
-    /*! \~japanese ƒŒ[ƒU‚ğÁ“”‚·‚é */
+    /*! \~japanese ãƒ¬ãƒ¼ã‚¶ã‚’æ¶ˆç¯ã™ã‚‹ */
     extern int urg_laser_off(urg_t *urg);
 
 
-    /*! \~japanese ƒZƒ“ƒT‚ğÄ‹N“®‚·‚é */
+    /*! \~japanese ã‚»ãƒ³ã‚µã‚’å†èµ·å‹•ã™ã‚‹ */
     extern int urg_reboot(urg_t *urg);
 
 
     /*!
       \~japanese
-      \brief ƒZƒ“ƒT‚ğ’áÁ”ï“d—Í‚Ìó‘Ô‚É‘JˆÚ‚³‚¹‚é
+      \brief ã‚»ãƒ³ã‚µã‚’ä½æ¶ˆè²»é›»åŠ›ã®çŠ¶æ…‹ã«é·ç§»ã•ã›ã‚‹
 
-      ’áÁ”ï“d—Í‚Ìƒ‚[ƒh‚Å‚ÍAƒXƒLƒƒƒi‚Ì‰ñ“]‚ª’â~‚µŒv‘ª‚à’†’f‚³‚ê‚Ü‚·B
+      ä½æ¶ˆè²»é›»åŠ›ã®ãƒ¢ãƒ¼ãƒ‰ã§ã¯ã€ã‚¹ã‚­ãƒ£ãƒŠã®å›è»¢ãŒåœæ­¢ã—è¨ˆæ¸¬ã‚‚ä¸­æ–­ã•ã‚Œã¾ã™ã€‚
 
-      - ’áÁ”ï“d—Í‚Ìƒ‚[ƒh
-        - ƒŒ[ƒU‚ªÁ“”‚µ‚ÄŒv‘ª‚ª’†’f‚³‚ê‚éB
-        - ƒXƒLƒƒƒi‚Ì‰ñ“]‚ª’â~‚·‚éB
+      - ä½æ¶ˆè²»é›»åŠ›ã®ãƒ¢ãƒ¼ãƒ‰
+        - ãƒ¬ãƒ¼ã‚¶ãŒæ¶ˆç¯ã—ã¦è¨ˆæ¸¬ãŒä¸­æ–­ã•ã‚Œã‚‹ã€‚
+        - ã‚¹ã‚­ãƒ£ãƒŠã®å›è»¢ãŒåœæ­¢ã™ã‚‹ã€‚
 
-      ’áÁ”ï“d—Í‚Ìƒ‚[ƒh‚©‚ç”²‚¯‚é‚½‚ß‚É‚Í \ref urg_wakeup() ŠÖ”‚ğŒÄ‚Ño‚µ‚Ä‰º‚³‚¢B
+      ä½æ¶ˆè²»é›»åŠ›ã®ãƒ¢ãƒ¼ãƒ‰ã‹ã‚‰æŠœã‘ã‚‹ãŸã‚ã«ã¯ \ref urg_wakeup() é–¢æ•°ã‚’å‘¼ã³å‡ºã—ã¦ä¸‹ã•ã„ã€‚
 
       \see urg_wakeup()
     */
@@ -561,7 +569,7 @@ extern "C" {
 
     /*!
       \~japanese
-      \brief ƒZƒ“ƒT‚ğ’áÁ”ï“d—Í‚Ìƒ‚[ƒh‚©‚ç’Êí‚Ìó‘Ô‚É‘JˆÚ‚³‚¹‚é
+      \brief ã‚»ãƒ³ã‚µã‚’ä½æ¶ˆè²»é›»åŠ›ã®ãƒ¢ãƒ¼ãƒ‰ã‹ã‚‰é€šå¸¸ã®çŠ¶æ…‹ã«é·ç§»ã•ã›ã‚‹
 
       \see urg_sleep()
     */
@@ -569,38 +577,38 @@ extern "C" {
 
     /*!
       \~japanese
-      \brief ƒZƒ“ƒT‚ªŒv‘ª‚Å‚«‚éó‘Ô‚©‚ğ•Ô‚·
+      \brief ã‚»ãƒ³ã‚µãŒè¨ˆæ¸¬ã§ãã‚‹çŠ¶æ…‹ã‹ã‚’è¿”ã™
 
-      \retval 1 ƒZƒ“ƒT‚ªŒv‘ª‚Å‚«‚éó‘Ô‚É‚ ‚é
-      \retval 0 ƒZƒ“ƒT‚ªŒv‘ª‚Å‚«‚éó‘Ô‚É‚È‚¢
+      \retval 1 ã‚»ãƒ³ã‚µãŒè¨ˆæ¸¬ã§ãã‚‹çŠ¶æ…‹ã«ã‚ã‚‹
+      \retval 0 ã‚»ãƒ³ã‚µãŒè¨ˆæ¸¬ã§ãã‚‹çŠ¶æ…‹ã«ãªã„
 
-      ‹N“®’¼Œã‚ÅƒXƒLƒƒƒi‚Ì‰ñ“]‚ªˆÀ’è‚µ‚Ä‚¢‚È‚¢ê‡‚âA‰½‚ç‚©‚ÌƒGƒ‰[‚ÅŒv‘ª‚Å‚«‚È‚¢ê‡A‚±‚ÌŠÖ”‚Í 0 ‚ğ•Ô‚µ‚Ü‚·B
+      èµ·å‹•ç›´å¾Œã§ã‚¹ã‚­ãƒ£ãƒŠã®å›è»¢ãŒå®‰å®šã—ã¦ã„ãªã„å ´åˆã‚„ã€ä½•ã‚‰ã‹ã®ã‚¨ãƒ©ãƒ¼ã§è¨ˆæ¸¬ã§ããªã„å ´åˆã€ã“ã®é–¢æ•°ã¯ 0 ã‚’è¿”ã—ã¾ã™ã€‚
     */
     extern int urg_is_stable(urg_t *urg);
 
 
     /*!
       \~japanese
-      \brief ƒZƒ“ƒTŒ^®‚ğ•¶š—ñ‚Å•Ô‚·
+      \brief ã‚»ãƒ³ã‚µå‹å¼ã‚’æ–‡å­—åˆ—ã§è¿”ã™
 
-      ƒZƒ“ƒT‚ÌŒ^®‚ğ•¶š—ñ‚Å•Ô‚·B•Ô‚³‚ê‚é•¶š—ñ‚ÍƒZƒ“ƒTˆË‘¶‚Æ‚È‚éB
+      ã‚»ãƒ³ã‚µã®å‹å¼ã‚’æ–‡å­—åˆ—ã§è¿”ã™ã€‚è¿”ã•ã‚Œã‚‹æ–‡å­—åˆ—ã¯ã‚»ãƒ³ã‚µä¾å­˜ã¨ãªã‚‹ã€‚
 
-      \param[in] urg URG ƒZƒ“ƒTŠÇ—
+      \param[in] urg URG ã‚»ãƒ³ã‚µç®¡ç†
 
-      \return ƒZƒ“ƒTŒ^®‚Ì•¶š—ñ
+      \return ã‚»ãƒ³ã‚µå‹å¼ã®æ–‡å­—åˆ—
     */
     extern const char *urg_sensor_product_type(urg_t *urg);
 
 
     /*!
       \~japanese
-      \brief ƒZƒ“ƒT‚ÌƒVƒŠƒAƒ‹ ID •¶š—ñ‚ğ•Ô‚·
+      \brief ã‚»ãƒ³ã‚µã®ã‚·ãƒªã‚¢ãƒ« ID æ–‡å­—åˆ—ã‚’è¿”ã™
 
-      ƒZƒ“ƒT‚ÌƒVƒŠƒAƒ‹ ID •¶š—ñ‚ğ•Ô‚·B•Ô‚³‚ê‚é•¶š—ñ‚ÍƒZƒ“ƒTˆË‘¶‚Æ‚È‚éB
+      ã‚»ãƒ³ã‚µã®ã‚·ãƒªã‚¢ãƒ« ID æ–‡å­—åˆ—ã‚’è¿”ã™ã€‚è¿”ã•ã‚Œã‚‹æ–‡å­—åˆ—ã¯ã‚»ãƒ³ã‚µä¾å­˜ã¨ãªã‚‹ã€‚
 
-      \param[in] urg URG ƒZƒ“ƒTŠÇ—
+      \param[in] urg URG ã‚»ãƒ³ã‚µç®¡ç†
 
-      \return ƒVƒŠƒAƒ‹ ID •¶š—ñ
+      \return ã‚·ãƒªã‚¢ãƒ« ID æ–‡å­—åˆ—
     */
     extern const char *urg_sensor_serial_id(urg_t *urg);
 
@@ -616,13 +624,13 @@ extern "C" {
 
     /*!
       \~japanese
-      \brief ƒZƒ“ƒT‚Ìƒo[ƒWƒ‡ƒ“•¶š—ñ‚ğ•Ô‚·
+      \brief ã‚»ãƒ³ã‚µã®ãƒãƒ¼ã‚¸ãƒ§ãƒ³æ–‡å­—åˆ—ã‚’è¿”ã™
 
-      ƒZƒ“ƒT‚Ìƒ\ƒtƒgƒEƒFƒAEƒo[ƒWƒ‡ƒ“•¶š—ñ‚ğ•Ô‚·B•Ô‚³‚ê‚é•¶š—ñ‚ÍƒZƒ“ƒTˆË‘¶‚Æ‚È‚éB
+      ã‚»ãƒ³ã‚µã®ã‚½ãƒ•ãƒˆã‚¦ã‚§ã‚¢ãƒ»ãƒãƒ¼ã‚¸ãƒ§ãƒ³æ–‡å­—åˆ—ã‚’è¿”ã™ã€‚è¿”ã•ã‚Œã‚‹æ–‡å­—åˆ—ã¯ã‚»ãƒ³ã‚µä¾å­˜ã¨ãªã‚‹ã€‚
 
-      \param[in] urg URG ƒZƒ“ƒTŠÇ—
+      \param[in] urg URG ã‚»ãƒ³ã‚µç®¡ç†
 
-      \return ƒo[ƒWƒ‡ƒ“•¶š—ñ
+      \return ãƒãƒ¼ã‚¸ãƒ§ãƒ³æ–‡å­—åˆ—
     */
     extern const char *urg_sensor_firmware_version(urg_t *urg);
 
@@ -639,47 +647,47 @@ extern "C" {
 
     /*!
       \~japanese
-      \brief ƒZƒ“ƒT‚ÌƒXƒe[ƒ^ƒX•¶š—ñ‚ğ•Ô‚·
+      \brief ã‚»ãƒ³ã‚µã®ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹æ–‡å­—åˆ—ã‚’è¿”ã™
 
-      ƒZƒ“ƒT‚ÌƒXƒe[ƒ^ƒX•¶š—ñ‚ğ•Ô‚·B•Ô‚³‚ê‚é•¶š—ñ‚ÍƒZƒ“ƒTˆË‘¶‚Æ‚È‚éB
+      ã‚»ãƒ³ã‚µã®ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹æ–‡å­—åˆ—ã‚’è¿”ã™ã€‚è¿”ã•ã‚Œã‚‹æ–‡å­—åˆ—ã¯ã‚»ãƒ³ã‚µä¾å­˜ã¨ãªã‚‹ã€‚
 
-      \param[in] urg URG ƒZƒ“ƒTŠÇ—
-      \return ƒXƒe[ƒ^ƒX•¶š—ñ
+      \param[in] urg URG ã‚»ãƒ³ã‚µç®¡ç†
+      \return ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹æ–‡å­—åˆ—
     */
     extern const char *urg_sensor_status(urg_t *urg);
 
 
     /*!
       \~japanese
-      \brief ƒZƒ“ƒT‚Ìó‘Ô‚ğ•Ô‚·
+      \brief ã‚»ãƒ³ã‚µã®çŠ¶æ…‹ã‚’è¿”ã™
 
-      ƒZƒ“ƒT‚ÌƒXƒe[ƒ^ƒX•¶š—ñ‚ğ•Ô‚·B•Ô‚³‚ê‚é•¶š—ñ‚ÍƒZƒ“ƒTˆË‘¶‚Æ‚È‚éB
+      ã‚»ãƒ³ã‚µã®ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹æ–‡å­—åˆ—ã‚’è¿”ã™ã€‚è¿”ã•ã‚Œã‚‹æ–‡å­—åˆ—ã¯ã‚»ãƒ³ã‚µä¾å­˜ã¨ãªã‚‹ã€‚
 
-      \param[in] urg URG ƒZƒ“ƒTŠÇ—
-      \return ó‘Ô‚ğ¦‚·•¶š—ñ
+      \param[in] urg URG ã‚»ãƒ³ã‚µç®¡ç†
+      \return çŠ¶æ…‹ã‚’ç¤ºã™æ–‡å­—åˆ—
 
-      \attention ó‘Ô‚É‚Â‚¢‚Ä‚Í SCIP ‚Ì’ÊMd—l‘‚ğQÆ‚Ì‚±‚ÆB
+      \attention çŠ¶æ…‹ã«ã¤ã„ã¦ã¯ SCIP ã®é€šä¿¡ä»•æ§˜æ›¸ã‚’å‚ç…§ã®ã“ã¨ã€‚
     */
     extern const char *urg_sensor_state(urg_t *urg);
 
 
     /*!
       \~japanese
-      \brief Œv‘ª—p‚ÌƒGƒ‰[ƒnƒ“ƒhƒ‰‚ğ“o˜^‚·‚é
+      \brief è¨ˆæ¸¬ç”¨ã®ã‚¨ãƒ©ãƒ¼ãƒãƒ³ãƒ‰ãƒ©ã‚’ç™»éŒ²ã™ã‚‹
 
-      ƒGƒ‰[ƒnƒ“ƒhƒ‰‚Í Gx, Mx Œn‚ÌƒRƒ}ƒ“ƒh‚Ì‰“š‚ª "00" ‚© "99" ˆÈŠO‚Ì‚Æ‚«‚ÉŒÄ‚Ño‚³‚ê‚éB
+      ã‚¨ãƒ©ãƒ¼ãƒãƒ³ãƒ‰ãƒ©ã¯ Gx, Mx ç³»ã®ã‚³ãƒãƒ³ãƒ‰ã®å¿œç­”ãŒ "00" ã‹ "99" ä»¥å¤–ã®ã¨ãã«å‘¼ã³å‡ºã•ã‚Œã‚‹ã€‚
     */
     extern void urg_set_error_handler(urg_t *urg, urg_error_handler handler);
 
 
     /*!
       \~japanese
-      \brief SCIP •¶š—ñ‚ÌƒfƒR[ƒh‚ğs‚¤
+      \brief SCIP æ–‡å­—åˆ—ã®ãƒ‡ã‚³ãƒ¼ãƒ‰ã‚’è¡Œã†
 
-      \param[in] data SCIP •¶š—ñ
-      \param[in] data ‚Ì byte ƒTƒCƒY
+      \param[in] data SCIP æ–‡å­—åˆ—
+      \param[in] data ã® byte ã‚µã‚¤ã‚º
 
-      \retval ƒfƒR[ƒhŒã‚Ì”’l
+      \retval ãƒ‡ã‚³ãƒ¼ãƒ‰å¾Œã®æ•°å€¤
     */
     extern long urg_scip_decode(const char data[], int size);
 

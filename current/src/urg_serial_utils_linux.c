@@ -1,6 +1,6 @@
 /*!
   \file
-  \brief ƒVƒŠƒAƒ‹—p‚Ì•â•ŠÖ”
+  \brief ã‚·ãƒªã‚¢ãƒ«ç”¨ã®è£œåŠ©é–¢æ•°
 
   \author Satofumi KAMIMURA
 
@@ -20,14 +20,15 @@ enum {
 };
 
 
-static char found_ports[MAX_PORTS][DEVICE_NAME_SIZE];
-static int found_ports_size = 0;
+/* The legacy two-call API keeps results until the next search on this thread. */
+static _Thread_local char found_ports[MAX_PORTS][DEVICE_NAME_SIZE];
+static _Thread_local int found_ports_size = 0;
 
-static const char *search_dir_names[] = {
+static const char * const search_dir_names[] = {
     "/dev",
     "/dev/usb",
 };
-static const char *search_base_names[] = {
+static const char * const search_base_names[] = {
     "ttyACM",
     "ttyUSB",
     "tty.usbmodem",
@@ -42,9 +43,12 @@ static void check_base_name(const char* dir_name, const char *file_name)
     for (i = 0; i < n; ++i) {
         const char *base_name = search_base_names[i];
         if (!strncmp(base_name, file_name, strlen(base_name))) {
-            snprintf(found_ports[found_ports_size], DEVICE_NAME_SIZE,
-                     "%s/%s", dir_name, file_name);
-            ++found_ports_size;
+            int written;
+            if (found_ports_size >= MAX_PORTS) { return; }
+            written = snprintf(found_ports[found_ports_size], DEVICE_NAME_SIZE,
+                               "%s/%s", dir_name, file_name);
+            if (written >= 0 && written < DEVICE_NAME_SIZE) { ++found_ports_size; }
+            return;
         }
     }
 }
@@ -64,9 +68,10 @@ int urg_serial_find_port(void)
             continue;
         }
 
-        while ((dir = readdir(dp))) {
+        while (found_ports_size < MAX_PORTS && (dir = readdir(dp))) {
             check_base_name(dir_name, dir->d_name);
         }
+        closedir(dp);
     }
     return found_ports_size;
 }
@@ -84,8 +89,8 @@ const char *urg_serial_port_name(int index)
 
 int urg_serial_is_urg_port(int index)
 {
-    // Linux ‚Ìê‡Aƒ|[ƒg‚ª URG ‚©‚Ç‚¤‚©‚Í’f’è‚Å‚«‚È‚¢
-    // !!! —]—Í‚ª‚ ‚ê‚ÎAdmesg ‚È‚Ç‚Ìo—Í‚©‚ç”»’è‚·‚é‚æ‚¤‚É‚µ‚Ä‚à‚æ‚¢
+    // Linux ã®å ´åˆã€ãƒãƒ¼ãƒˆãŒ URG ã‹ã©ã†ã‹ã¯æ–­å®šã§ããªã„
+    // !!! ä½™åŠ›ãŒã‚ã‚Œã°ã€dmesg ãªã©ã®å‡ºåŠ›ã‹ã‚‰åˆ¤å®šã™ã‚‹ã‚ˆã†ã«ã—ã¦ã‚‚ã‚ˆã„
     (void)index;
     return 0;
 }

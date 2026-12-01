@@ -16,6 +16,7 @@ extern "C" {
 
 #include "urg_c/urg_ring_buffer.h"
 #include "urg_c/urg_detect_os.h"
+#include "urg_c/urg_io.h"
 #include <sys/types.h>
 #if defined(URG_WINDOWS_OS)
 #include <windows.h>
@@ -43,6 +44,8 @@ enum {
 //! TCP/IP connection
 typedef struct {
     // socket
+    urg_io_t local_io;
+    urg_io_t *io;
     struct sockaddr_in server_addr;
     int sock_desc;
     int sock_addr_size;
@@ -78,6 +81,8 @@ extern int tcpclient_open(urg_tcpclient_t* cli,
 
   \param[in,out] cli : tcp client type variable which must be deallocated by a caller after closing.
 */
+extern int tcpclient_open_options(urg_tcpclient_t *cli, const char *ip, int port, urg_io_t *io);
+extern int tcpclient_connect(urg_tcpclient_t *cli);
 extern void tcpclient_close(urg_tcpclient_t* cli);
 
 

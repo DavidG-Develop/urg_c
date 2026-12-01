@@ -1,6 +1,6 @@
 /*!
   \file
-  \brief ƒVƒŠƒAƒ‹—p‚Ì•â•ŠÖ”
+  \brief ã‚·ãƒªã‚¢ãƒ«ç”¨ã®è£œåŠ©é–¢æ•°
 
   \author Satofumi KAMIMURA
 

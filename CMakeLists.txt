@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.5)
+cmake_minimum_required(VERSION 3.16)
 project(urg_c)
 
 find_package(ament_cmake REQUIRED)
@@ -9,13 +9,20 @@ if(WIN32)
   return()
 endif()
 
-# Default to C99
+# Per-thread legacy enumeration cache and monotonic transport deadlines require C11.
 if(NOT CMAKE_C_STANDARD)
-  set(CMAKE_C_STANDARD 99)
+  set(CMAKE_C_STANDARD 11)
+endif()
+set(CMAKE_C_STANDARD_REQUIRED ON)
+
+if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+  add_compile_options(-Wall -Wextra -Wpedantic)
 endif()
 
-if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
-  add_compile_options(-Wall -Wextra -Wpedantic)
+set(URG_SANITIZERS "" CACHE STRING "Sanitizers: address,undefined OR thread (separate build)")
+if(URG_SANITIZERS)
+  add_compile_options(-fsanitize=${URG_SANITIZERS} -fno-omit-frame-pointer)
+  add_link_options(-fsanitize=${URG_SANITIZERS})
 endif()
 
 # Set library locations to better handle if upstream locations change
@@ -43,15 +50,16 @@ add_library(urg_c SHARED
   ${LIBRARY_SRC_DIR}/urg_serial_utils.c
   ${LIBRARY_SRC_DIR}/urg_tcpclient.c
   ${LIBRARY_SRC_DIR}/urg_time.c
+  ${LIBRARY_SRC_DIR}/urg_io.c
 )
+# The deadline/cancellation fields change the public structure ABI.
+set_target_properties(urg_c PROPERTIES VERSION 2.0.0 SOVERSION 2)
 target_include_directories(urg_c
   PUBLIC
   $<BUILD_INTERFACE:${LIBRARY_INCLUDE_DIR}>
   $<INSTALL_INTERFACE:include>
 )
-if(CMAKE_COMPILER_IS_GNUCXX)
-  target_link_libraries(urg_c -lrt -lm)
-endif(CMAKE_COMPILER_IS_GNUCXX)
+target_link_libraries(urg_c m)
 
 add_library(open_urg_sensor ${LIBRARY_SAMPLE_DIR}/open_urg_sensor.c)
 target_link_libraries(open_urg_sensor -lm urg_c)
@@ -95,7 +103,13 @@ target_link_libraries(timeout_test urg_c open_urg_sensor)
 #############
 
 ## Mark executables and/or libraries for installation
-install(TARGETS urg_c open_urg_sensor angle_convert_test calculate_xy find_port
+install(TARGETS urg_c open_urg_sensor
+  EXPORT export_urg_c
+  ARCHIVE DESTINATION lib
+  LIBRARY DESTINATION lib
+  RUNTIME DESTINATION bin
+)
+install(TARGETS angle_convert_test calculate_xy find_port
   get_distance get_distance_intensity get_multiecho get_multiecho_intensity
   reboot_test sensor_parameter sync_time_stamp timeout_test
   ARCHIVE DESTINATION lib
@@ -110,4 +124,15 @@ install(DIRECTORY ${LIBRARY_INCLUDE_DIR}/
 
 ament_export_include_directories(include)
 ament_export_libraries(urg_c open_urg_sensor)
+ament_export_targets(export_urg_c HAS_LIBRARY_TARGET)
+
+if(BUILD_TESTING)
+  find_package(Threads REQUIRED)
+  add_executable(serial_utils_test test/serial_utils_test.c)
+  target_include_directories(serial_utils_test PRIVATE ${LIBRARY_INCLUDE_DIR})
+  target_link_libraries(serial_utils_test Threads::Threads)
+  add_test(NAME serial_utils COMMAND serial_utils_test)
+endif()
+
+install(FILES current/COPYRIGHT.txt DESTINATION share/${PROJECT_NAME})
 ament_package()

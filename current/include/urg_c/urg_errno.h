@@ -3,7 +3,7 @@
 
 /*!
   \file
-  \brief URG ライブラリのエラー定義
+  \brief URG 繝ｩ繧､繝悶Λ繝ｪ縺ｮ繧ｨ繝ｩ繝ｼ螳夂ｾｩ
 
   \author Satofumi KAMIMURA
 
@@ -11,6 +11,7 @@
 */
 
 enum {
+    URG_SENSOR_ERROR = -100,
     URG_NO_ERROR = 0,
     URG_UNKNOWN_ERROR = -1,
     URG_NOT_CONNECTED = -2,

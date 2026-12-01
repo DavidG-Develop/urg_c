@@ -32,6 +32,8 @@ $(URG_C_LIB) : \
 	$(URG_C_LIB)(urg_serial_utils.o) \
 	$(URG_C_LIB)(urg_tcpclient.o) \
 	$(URG_C_LIB)(urg_ring_buffer.o) \
+	$(URG_C_LIB)(urg_time.o) \
+	$(URG_C_LIB)(urg_io.o) \
 
 urg_serial_utils.o : urg_serial_utils_windows.c urg_serial_utils_linux.c
 

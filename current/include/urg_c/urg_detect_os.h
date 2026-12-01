@@ -3,7 +3,7 @@
 
 /*!
   \file
-  \brief OS �̌��o
+  \brief OS の検出
 
   \author Satofumi KAMIMURA
 
@@ -21,7 +21,7 @@
 #define URG_LINUX_OS
 
 #else
-// ���o�ł��Ȃ��Ƃ����AMac �����ɂ��Ă��܂�
+// 検出できないときを、Mac 扱いにしてしまう
 #define URG_MAC_OS
 #endif
 
